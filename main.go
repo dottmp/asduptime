@@ -1,7 +1,6 @@
 package main
 
 import (
-	"database/sql"
 	"embed"
 	"log"
 	"net/http"
@@ -14,7 +13,7 @@ import (
 var static embed.FS
 
 type Server struct {
-	database *sql.DB
+	store *db.Store
 }
 
 func main() {
@@ -37,7 +36,7 @@ func main() {
 	log.Printf("db seeded 🌱")
 
 	//─── server ────────────────────────────────────────
-	srv := &Server{database: conn}
+	srv := &Server{store: db.NewStore(conn)}
 
 	go srv.StartChecker()
 

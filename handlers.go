@@ -25,26 +25,15 @@ func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 
 	var listHtml string
 
-	rows, err := s.database.Query("SELECT id, name, url FROM monitors")
+	monitors, err := s.store.ListMonitors()
 	if err != nil {
-		log.Printf("query monitors: %v", err)
+		log.Printf("list monitors: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
 
-	defer rows.Close()
-
-	for rows.Next() {
-		var id int
-		var name, url string
-
-		if err := rows.Scan(&id, &name, &url); err != nil {
-			log.Printf("scan monitors: %v", err)
-			http.Error(w, "internal error", http.StatusInternalServerError)
-			return
-		}
-
-		listHtml += fmt.Sprintf("<li>%s - <a href='%s'>%s</a></li>", name, url, url)
+	for _, m := range monitors {
+		listHtml += fmt.Sprintf("<li>%s - <a href='%s'>%s</a></li>", m.Name, m.URL, m.URL)
 	}
 
 	fmt.Fprintf(w, html, listHtml)
