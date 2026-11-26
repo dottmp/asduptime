@@ -86,7 +86,7 @@ func pageHandler(conn *sql.DB) http.HandlerFunc {
 				return
 			}
 
-			listHtml += fmt.Sprintf("<li>%s - %s </li>", name, url)
+			listHtml += fmt.Sprintf("<li>%s - <a href='%s'>%s</a></li>", name, url, url)
 		}
 
 		fmt.Fprintf(w, html, listHtml)
