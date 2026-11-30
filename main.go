@@ -4,6 +4,7 @@ import (
 	"embed"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/dottmp/asd-uptime/db"
 	_ "github.com/mattn/go-sqlite3"
@@ -13,7 +14,8 @@ import (
 var static embed.FS
 
 type Server struct {
-	store *db.Store
+	store  *db.Store
+	client http.Client
 }
 
 func main() {
@@ -36,7 +38,7 @@ func main() {
 	log.Printf("db seeded 🌱")
 
 	//─── server ────────────────────────────────────────
-	srv := &Server{store: db.NewStore(conn)}
+	srv := &Server{store: db.NewStore(conn), client: http.Client{Timeout: 5 * time.Second}}
 
 	go srv.StartChecker()
 
