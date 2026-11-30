@@ -36,6 +36,7 @@ templ Monitors(monitors []db.MonitorStatus) {
 					hx-delete={ fmt.Sprintf("/monitors/%d", m.ID) }
 					hx-target="closest li"
 					hx-swap="delete"
+					hx-confirm="Delete monitor?"
 				>delete</button>
 			</li>
 		}
