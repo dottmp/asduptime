@@ -57,7 +57,19 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 }
 
 func (s *Store) AddMonitor(name string, url string) error {
-	_, err := s.conn.Exec(`INSERT INTO monitors (name, url) (?, ?)`, name, url)
+	_, err := s.conn.Exec(`INSERT INTO monitors (name, url) VALUES (?, ?)`, name, url)
+
+	return err
+}
+
+func (s *Store) DeleteMonitor(id int) error {
+	_, err := s.conn.Exec(`DELETE FROM monitors WHERE id = ?`, id)
+
+	return err
+}
+
+func (s *Store) PruneMonitorChecks(id int) error {
+	_, err := s.conn.Exec("DELETE FROM monitor_checks WHERE monitor_id = ?", id)
 
 	return err
 }

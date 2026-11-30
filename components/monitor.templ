@@ -1,6 +1,7 @@
 package components
 
 import "github.com/dottmp/asd-uptime/db"
+import "fmt"
 
 templ MonitorPage(monitors []db.Monitor) {
 	<main>
@@ -15,7 +16,16 @@ templ Monitors(monitors []db.Monitor) {
 		id="monitors"
 	>
 		for _, m:= range monitors {
-			<li>{ m.Name } - <a href={ templ.URL(m.URL) }>{ m.URL }</a></li>
+			<li>
+				{ m.Name } - <a href={ templ.URL(m.URL) }>{ m.URL }</a>
+				<button
+					hx-delete={ fmt.Sprintf("/monitors/%d", m.ID) }
+					hx-target="closest li"
+					hx-swap="delete"
+				>
+					[delete]
+				</button>
+			</li>
 		}
 	</ul>
 }

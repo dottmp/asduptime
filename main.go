@@ -20,8 +20,8 @@ type Server struct {
 
 func main() {
 	log.Printf("starting server...")
-	//─── configs ───────────────────────────────────────
 
+	//─── configs ───────────────────────────────────────
 	port := "8080"
 	addr := ":" + port
 	mux := http.NewServeMux()
@@ -39,15 +39,20 @@ func main() {
 
 	//─── server ────────────────────────────────────────
 	srv := &Server{store: db.NewStore(conn), client: http.Client{Timeout: 5 * time.Second}}
-
 	go srv.StartChecker()
 
-	mux.HandleFunc("/", srv.handlePage)
-	mux.HandleFunc("POST /monitors", srv.handleAddMonitor)
-
+	//─── handlers ──────────────────────────────────────
+	// static
 	mux.Handle("/static/", http.FileServer(http.FS(static)))
 
-	log.Printf("server running on http://localhost%s", addr)
+	// main
+	mux.HandleFunc("/", srv.handlePage)
 
+	// monitors
+	mux.HandleFunc("POST /monitors", srv.handleAddMonitor)
+	mux.HandleFunc("DELETE /monitors/{id}", srv.handleDeleteMonitor)
+
+	//─── after ─────────────────────────────────────────
+	log.Printf("server running on http://localhost%s", addr)
 	log.Fatal(http.ListenAndServe(addr, mux))
 }

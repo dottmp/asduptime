@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/dottmp/asd-uptime/components"
 )
@@ -25,6 +26,7 @@ func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 
 // ─── monitors ──────────────────────────────────────
 
+// Add
 func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 	err := r.ParseForm()
 	if err != nil {
@@ -57,5 +59,30 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 
 	if err := components.Monitors(monitors).Render(r.Context(), w); err != nil {
 		log.Printf("render page: %v", err)
+	}
+}
+
+// Delete
+func (s *Server) handleDeleteMonitor(w http.ResponseWriter, r *http.Request) {
+	rawID := r.PathValue("id")
+
+	ID, err := strconv.Atoi(rawID)
+	if err != nil {
+		log.Printf("bad id %v %v", ID, err)
+		http.Error(w, "bad id", http.StatusBadRequest)
+		return
+
+	}
+
+	if err := s.store.DeleteMonitor(ID); err != nil {
+		log.Printf("delete monitor %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := s.store.PruneMonitorChecks(ID); err != nil {
+		log.Printf("prune monitor checks for %v %v", ID, err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
 	}
 }
