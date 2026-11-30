@@ -1,6 +1,6 @@
 package components
 
-templ Layout(children templ.Component) {
+templ Layout(children ...templ.Component) {
 	<!DOCTYPE html>
 	<html>
 		<head>
@@ -8,7 +8,9 @@ templ Layout(children templ.Component) {
 			<script src="/static/js/htmx.min.js"></script>
 		</head>
 		<body>
-			@children
+			for _, child := range children {
+				@child
+			}
 		</body>
 	</html>
 }
