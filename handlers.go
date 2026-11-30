@@ -1,29 +1,15 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"net/http"
+
+	"github.com/dottmp/asd-uptime/components"
 )
 
 // ─── handlePage ────────────────────────────────────
 func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
-
-	html := `<!DOCTYPE html>
-		<html>
-  		<head>
-    		<link rel="stylesheet" href="/static/css/index.css">
-  		</head>
-  		<body>
-				<h1>asd uptime</h1>
-				<ul>
-					%s
-				</ul>
-			</body>
-		</html>`
-
-	var listHtml string
 
 	monitors, err := s.store.ListMonitors()
 	if err != nil {
@@ -32,9 +18,7 @@ func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	for _, m := range monitors {
-		listHtml += fmt.Sprintf("<li>%s - <a href='%s'>%s</a></li>", m.Name, m.URL, m.URL)
+	if err := components.Layout(components.Page(monitors)).Render(r.Context(), w); err != nil {
+		log.Printf("render page: %v", err)
 	}
-
-	fmt.Fprintf(w, html, listHtml)
 }
