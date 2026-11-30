@@ -18,7 +18,44 @@ func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := components.Layout(components.Page(monitors)).Render(r.Context(), w); err != nil {
+	if err := components.Layout(components.MonitorPage(monitors)).Render(r.Context(), w); err != nil {
+		log.Printf("render page: %v", err)
+	}
+}
+
+// ─── monitors ──────────────────────────────────────
+
+func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
+	err := r.ParseForm()
+	if err != nil {
+		log.Printf("parse form %v", err)
+		http.Error(w, "error parsing form", http.StatusBadRequest)
+		return
+	}
+
+	name := r.FormValue("name")
+	url := r.FormValue("url")
+
+	if name == "" || url == "" {
+		log.Printf("validate form missing name or url")
+		http.Error(w, "name and url is required", http.StatusBadRequest)
+		return
+	}
+
+	if err := s.store.AddMonitor(name, url); err != nil {
+		log.Printf("add monitor %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	monitors, err := s.store.ListMonitors()
+	if err != nil {
+		log.Printf("list monitors: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := components.Monitors(monitors).Render(r.Context(), w); err != nil {
 		log.Printf("render page: %v", err)
 	}
 }

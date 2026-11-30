@@ -43,6 +43,7 @@ func main() {
 	go srv.StartChecker()
 
 	mux.HandleFunc("/", srv.handlePage)
+	mux.HandleFunc("POST /monitors", srv.handleAddMonitor)
 
 	mux.Handle("/static/", http.FileServer(http.FS(static)))
 

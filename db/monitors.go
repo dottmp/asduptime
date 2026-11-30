@@ -56,6 +56,12 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 	return monitors, nil
 }
 
+func (s *Store) AddMonitor(name string, url string) error {
+	_, err := s.conn.Exec(`INSERT INTO monitors (name, url) (?, ?)`, name, url)
+
+	return err
+}
+
 func (s *Store) RecordCheck(check MonitorCheck) error {
 	_, err := s.conn.Exec(
 		`INSERT INTO monitor_checks (monitor_id, status, response_time_ms, error, checked_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)`,

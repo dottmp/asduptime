@@ -1,3 +1,4 @@
+// Package db handles all db logic
 package db
 
 import (
