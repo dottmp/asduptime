@@ -277,7 +277,7 @@ func MonitorForm() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<form hx-post=\"/monitors\" hx-target=\"#monitors\" hx-swap=\"outerHTML\" hx-on::after-request=\"if (event.detail.successful) this.reset()\"><input name=\"name\" placeholder=\"Name\" required> <input name=\"url\" placeholder=\"https://...\" required> <button type=\"submit\">add</button></form>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<form hx-post=\"/monitors\" hx-target=\"#monitors\" hx-swap=\"outerHTML\" hx-on::after-request=\"if (event.detail.successful) this.reset()\"><input name=\"name\" placeholder=\"name\" required> <input name=\"url\" placeholder=\"https://...\" required> <button type=\"submit\">add</button></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

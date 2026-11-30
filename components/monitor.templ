@@ -70,7 +70,7 @@ templ MonitorForm() {
 		hx-swap="outerHTML"
 		hx-on::after-request="if (event.detail.successful) this.reset()"
 	>
-		<input name="name" placeholder="Name" required/>
+		<input name="name" placeholder="name" required/>
 		<input name="url" placeholder="https://..." required/>
 		<button type="submit">add</button>
 	</form>
