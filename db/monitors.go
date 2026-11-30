@@ -36,7 +36,7 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 		return nil, err
 	}
 
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	for rows.Next() {
 		var id int
@@ -56,9 +56,11 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 	return monitors, nil
 }
 
-// func (s *Store) RecordMonitorCheck(monitorID int) (MonitorCheck, error) {
-// 	result, err := s.conn.Exec(`INSERT  INTO monitor_checks (name, url) VALUES (?, ?)`)
-// 	if err != nil {
-// 		return nil, err
-// 	}
-// }
+func (s *Store) RecordCheck(check MonitorCheck) error {
+	_, err := s.conn.Exec(
+		`INSERT INTO monitor_checks (monitor_id, status, response_time_ms, error, checked_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)`,
+		check.MonitorID, check.Status, check.ResponseTimeMS, check.Error,
+	)
+
+	return err
+}
