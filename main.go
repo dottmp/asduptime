@@ -49,6 +49,7 @@ func main() {
 	mux.HandleFunc("/", srv.handlePage)
 
 	// monitors
+	mux.HandleFunc("GET /monitors", srv.handleMonitorsFragment)
 	mux.HandleFunc("POST /monitors", srv.handleAddMonitor)
 	mux.HandleFunc("DELETE /monitors/{id}", srv.handleDeleteMonitor)
 

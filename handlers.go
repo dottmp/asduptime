@@ -12,7 +12,7 @@ import (
 func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
 
-	monitors, err := s.store.ListMonitors()
+	monitors, err := s.store.ListMonitorsWithStatus()
 	if err != nil {
 		log.Printf("list monitors: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -50,7 +50,7 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	monitors, err := s.store.ListMonitors()
+	monitors, err := s.store.ListMonitorsWithStatus()
 	if err != nil {
 		log.Printf("list monitors: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -80,9 +80,22 @@ func (s *Server) handleDeleteMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := s.store.PruneMonitorChecks(ID); err != nil {
+	if err := s.store.DeleteChecksByMonitorID(ID); err != nil {
 		log.Printf("prune monitor checks for %v %v", ID, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
+	}
+}
+
+func (s *Server) handleMonitorsFragment(w http.ResponseWriter, r *http.Request) {
+	statuses, err := s.store.ListMonitorsWithStatus()
+	if err != nil {
+		log.Printf("list monitors with statuses %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := components.Monitors(statuses).Render(r.Context(), w); err != nil {
+		log.Printf("render page: %v", err)
 	}
 }

@@ -5,6 +5,14 @@ import (
 	"database/sql"
 )
 
+type Store struct {
+	conn *sql.DB
+}
+
+func NewStore(conn *sql.DB) *Store {
+	return &Store{conn}
+}
+
 func Connect() (*sql.DB, error) {
 	// init database
 	db, err := sql.Open("sqlite3", "data.db")
