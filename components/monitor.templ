@@ -3,7 +3,14 @@ package components
 import "github.com/dottmp/asd-uptime/db"
 import "fmt"
 
-templ MonitorPage(monitors []db.Monitor) {
+func statusClass(status string) string {
+	if status == "up" {
+		return "status-up"
+	}
+	return "status-down"
+}
+
+templ MonitorPage(monitors []db.MonitorStatus) {
 	<main>
 		<h1>asduptime</h1>
 		@MonitorForm()
@@ -11,29 +18,39 @@ templ MonitorPage(monitors []db.Monitor) {
 	</main>
 }
 
-templ Monitors(monitors []db.Monitor) {
+templ Monitors(monitors []db.MonitorStatus) {
 	<ul
 		id="monitors"
+		hx-get="/monitors"
+		hx-trigger="every 30s"
+		hx-swap="outerHTML"
 	>
 		for _, m:= range monitors {
 			<li>
-				{ m.Name } - <a href={ templ.URL(m.URL) }>{ m.URL }</a>
+				<span>{ m.Name }</span>
+				<a href={ templ.URL(m.URL) }>{ m.URL }</a>
+				<span class={ statusClass(m.Status) }>{ m.Status }</span>
+				<span>{ fmt.Sprintf("%dms", m.ResponseTimeMS) }</span>
+				<span class="dim">{ m.CheckedAt }</span>
 				<button
 					hx-delete={ fmt.Sprintf("/monitors/%d", m.ID) }
 					hx-target="closest li"
 					hx-swap="delete"
-				>
-					[delete]
-				</button>
+				>delete</button>
 			</li>
 		}
 	</ul>
 }
 
 templ MonitorForm() {
-	<form hx-post="/monitors" hx-target="#monitors" hx-swap="outerHTML">
+	<form
+		hx-post="/monitors"
+		hx-target="#monitors"
+		hx-swap="outerHTML"
+		hx-on::after-request="if (event.detail.successful) this.reset()"
+	>
 		<input name="name" placeholder="Name" required/>
 		<input name="url" placeholder="https://..." required/>
-		<button type="submit">Add</button>
+		<button type="submit">add</button>
 	</form>
 }

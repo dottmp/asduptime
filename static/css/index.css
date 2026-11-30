@@ -1,38 +1,108 @@
 @import "./tokens.css";
 
-/*─── general ──────────────────────────────────── */
-
-* {
-  border-color: var(--border);
-
-  scrollbar-width: thin;
-
-  & *::selection {
-    background-color: var(--foreground);
-    color: var(-background);
-  }
-
-  &::selection {
-    background-color: var(--foreground);
-    color: var(-background);
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-*::-webkit-scrollbar {
-  @apply w-4;
+*::selection {
+  background-color: var(--foreground);
+  color: var(--background);
 }
 
 body {
+  margin: 0;
+  padding: 1.5rem;
   background-color: var(--background);
   color: var(--foreground);
-
-  font-family: monospace;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-/*─── typography ──────────────────────────────────── */
+main {
+  max-width: 72rem;
+}
 
-p {
-  font-size: 1rem;
-  font-weight: 500;
+h1 {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 1rem;
+}
+
+ul {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(8rem, 16rem) 1fr 4rem 6rem 13rem 5rem;
+  gap: 1.5rem;
+  padding: 0.15rem 0;
+}
+
+a {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.status-up {
+  color: var(--foreground);
+}
+
+.status-down {
   color: var(--muted);
+  text-decoration: underline;
+}
+
+.dim {
+  color: var(--muted);
+}
+
+form {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+input {
+  all: unset;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+  padding: 0.1rem 0;
+  min-width: 14rem;
+  flex: 1;
+}
+
+input:focus {
+  border-bottom-color: var(--foreground);
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+
+button {
+  all: unset;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+button:hover {
+  color: var(--foreground);
+  text-decoration: underline;
 }
