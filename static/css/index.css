@@ -1,5 +1,4 @@
 @import "./tokens.css";
-
 *,
 *::before,
 *::after {
@@ -31,6 +30,8 @@ h1 {
   margin: 0 0 1rem;
 }
 
+/* ─── list ─────────────────────────────────────────── */
+
 ul {
   list-style: none;
   margin: 0 0 1rem;
@@ -44,14 +45,25 @@ li {
   padding: 0.15rem 0;
 }
 
+/* allow columns to shrink below their content width */
+li > * {
+  min-width: 0;
+}
+
 a {
+  display: block;
   color: var(--foreground);
   text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 a:hover {
   text-decoration: underline;
 }
+
+/* ─── status ───────────────────────────────────────── */
 
 .status-up {
   color: var(--success);
@@ -64,6 +76,8 @@ a:hover {
 .dim {
   color: var(--muted);
 }
+
+/* ─── form ─────────────────────────────────────────── */
 
 form {
   display: flex;
@@ -104,4 +118,48 @@ button {
 button:hover {
   color: var(--foreground);
   text-decoration: underline;
+}
+
+/* ─── small screens ────────────────────────────────── */
+
+@media (max-width: 640px) {
+  body {
+    padding: 1rem;
+    font-size: 13px;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.75rem;
+    padding: 0.6rem 0;
+  }
+
+  li > span:first-child {
+    flex-basis: 100%;
+    font-weight: 700;
+  }
+
+  li > a {
+    flex-basis: 100%;
+  }
+
+  li > button {
+    margin-left: auto;
+  }
+
+  form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  input {
+    min-width: 0;
+  }
+}
+
+/*─── components ──────────────────────────────────── */
+
+#monitors {
+  padding-top: 1rem;
 }
