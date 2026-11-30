@@ -22,6 +22,7 @@ body {
 
 main {
   max-width: 72rem;
+  margin: 0 auto;
 }
 
 h1 {
@@ -30,33 +31,48 @@ h1 {
   margin: 0 0 1rem;
 }
 
-/* ─── list ─────────────────────────────────────────── */
+/* ─── table ────────────────────────────────────────── */
 
-ul {
-  list-style: none;
-  margin: 0 0 1rem;
-  padding: 0;
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
 }
 
-li {
-  display: grid;
-  grid-template-columns: minmax(8rem, 16rem) 1fr 4rem 6rem 13rem 5rem;
-  gap: 1.5rem;
-  padding: 0.15rem 0;
+thead {
+  display: none;
 }
 
-/* allow columns to shrink below their content width */
-li > * {
-  min-width: 0;
+th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1rem 0.35rem 0;
+}
+
+td {
+  padding: 0.2rem 1rem 0.2rem 0;
+  vertical-align: top;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
 }
 
 a {
-  display: block;
+  display: inline-block;
+  max-width: 40ch;
   color: var(--foreground);
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  vertical-align: bottom;
 }
 
 a:hover {
@@ -128,24 +144,35 @@ button:hover {
     font-size: 13px;
   }
 
-  li {
+  tr {
     display: flex;
     flex-wrap: wrap;
     gap: 0.15rem 0.75rem;
     padding: 0.6rem 0;
   }
 
-  li > span:first-child {
+  td {
+    display: block;
+    padding: 0;
+  }
+
+  td:nth-child(1) {
     flex-basis: 100%;
     font-weight: 700;
   }
 
-  li > a {
+  td:nth-child(2) {
     flex-basis: 100%;
   }
 
-  li > button {
+  td:last-child {
+    width: auto;
     margin-left: auto;
+    text-align: left;
+  }
+
+  a {
+    max-width: 100%;
   }
 
   form {
@@ -160,6 +187,6 @@ button:hover {
 
 /*─── components ──────────────────────────────────── */
 
-#monitors {
-  padding-top: 1rem;
+#monitors-table {
+  margin-top: 1rem;
 }
