@@ -1,44 +1,63 @@
 package main
 
 import (
-	"database/sql"
+	"fmt"
 	"log"
-	"net/http"
 	"time"
 
 	"github.com/dottmp/asd-uptime/db"
 )
 
 func (s *Server) StartChecker() {
-	const duration time.Duration = 30
-
 	// 30s timer
-	ticker := time.NewTicker(duration * time.Second)
+	ticker := time.NewTicker(30 * time.Second)
 
 	defer ticker.Stop()
 
 	// loop once per tick
 	for range ticker.C {
-		log.Printf("checking monitors...")
+		monitors, err := s.store.ListMonitors()
+		if err != nil {
+			log.Printf("tick: %v", err)
+			continue
+		}
+
+		for _, m := range monitors {
+			s.checkMonitor(m)
+		}
 	}
 }
 
-func checkMonitor(conn *sql.DB, m db.Monitor) error {
+func (s *Server) checkMonitor(m db.Monitor) {
 	start := time.Now()
 
-	client := http.Client{Timeout: 5 * time.Second}
+	status := "up"
+	var checkErr string
 
-	res, err := client.Get(m.URL)
+	res, err := s.client.Get(m.URL)
+
 	if err != nil {
-		return err
+		status = "down"
+		checkErr = err.Error()
+	} else {
+		defer func() { _ = res.Body.Close() }()
+
+		if res.StatusCode >= 400 {
+			status = "down"
+			checkErr = fmt.Sprintf("status %d", res.StatusCode)
+		}
+
 	}
-	defer res.Body.Close()
 
-	end := time.Now()
+	elapsed := time.Since(start)
 
-	elapsed := end.Sub(start)
-
-	log.Printf("elapsed: %s", elapsed)
-
-	return nil
+	err = s.store.RecordCheck(db.MonitorCheck{
+		MonitorID:      m.ID,
+		Status:         status,
+		ResponseTimeMS: elapsed.Milliseconds(),
+		Error:          checkErr,
+	})
+	if err != nil {
+		log.Printf("record check %d: %v", m.ID, err)
+	}
 }
