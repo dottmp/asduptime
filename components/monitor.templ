@@ -19,7 +19,12 @@ templ MonitorPage(monitors []db.MonitorStatus) {
 }
 
 templ Monitors(monitors []db.MonitorStatus) {
-	<table id="monitors-table">
+	<table
+		id="monitors"
+		hx-get="/monitors"
+		hx-trigger="every 30s"
+		hx-swap="outerHTML"
+	>
 		<thead>
 			<tr>
 				<th>name</th>
@@ -30,12 +35,7 @@ templ Monitors(monitors []db.MonitorStatus) {
 				<th></th>
 			</tr>
 		</thead>
-		<tbody
-			id="monitors"
-			hx-get="/monitors"
-			hx-trigger="every 30s"
-			hx-swap="outerHTML"
-		>
+		<tbody>
 			for _, m := range monitors {
 				@MonitorRow(m)
 			}

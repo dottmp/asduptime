@@ -73,7 +73,7 @@ func Monitors(monitors []db.MonitorStatus) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<table id=\"monitors-table\"><thead><tr><th>name</th><th>url</th><th>status</th><th>ms</th><th>checked</th><th></th></tr></thead> <tbody id=\"monitors\" hx-get=\"/monitors\" hx-trigger=\"every 30s\" hx-swap=\"outerHTML\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<table id=\"monitors\" hx-get=\"/monitors\" hx-trigger=\"every 30s\" hx-swap=\"outerHTML\"><thead><tr><th>name</th><th>url</th><th>status</th><th>ms</th><th>checked</th><th></th></tr></thead> <tbody>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
