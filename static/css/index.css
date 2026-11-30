@@ -54,12 +54,11 @@ a:hover {
 }
 
 .status-up {
-  color: var(--foreground);
+  color: var(--success);
 }
 
 .status-down {
-  color: var(--muted);
-  text-decoration: underline;
+  color: var(--error);
 }
 
 .dim {
