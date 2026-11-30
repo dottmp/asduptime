@@ -68,14 +68,14 @@ func (s *Server) handleDeleteMonitor(w http.ResponseWriter, r *http.Request) {
 
 	ID, err := strconv.Atoi(rawID)
 	if err != nil {
-		log.Printf("bad id %v %v", ID, err)
+		log.Printf("bad id %v %v", rawID, err)
 		http.Error(w, "bad id", http.StatusBadRequest)
 		return
 
 	}
 
 	if err := s.store.DeleteMonitor(ID); err != nil {
-		log.Printf("delete monitor %v", err)
+		log.Printf("delete monitor %v %v", ID, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
