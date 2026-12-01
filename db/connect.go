@@ -15,10 +15,12 @@ func NewStore(conn *sql.DB) *Store {
 
 func Connect() (*sql.DB, error) {
 	// init database
-	db, err := sql.Open("sqlite3", "data.db")
+	db, err := sql.Open("sqlite3", "file:data.db?_busy_timeout=5000&_journal_mode=WAL")
 	if err != nil {
 		return nil, err
 	}
+
+	db.SetMaxOpenConns(1)
 
 	// verify connetion
 	if err := db.Ping(); err != nil {
