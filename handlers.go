@@ -49,6 +49,14 @@ func (s *Server) handleMonitorRow(w http.ResponseWriter, r *http.Request) {
 
 // ─── monitors ──────────────────────────────────────
 
+func (s *Server) renderFormError(w http.ResponseWriter, r *http.Request, msg string) {
+	w.WriteHeader(http.StatusUnprocessableEntity)
+
+	if err := components.FormError(msg).Render(r.Context(), w); err != nil {
+		log.Printf("render form error: %v", err)
+	}
+}
+
 // Add
 func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
@@ -60,16 +68,20 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 	name := strings.TrimSpace(r.FormValue("name"))
 	url := strings.TrimSpace(r.FormValue("url"))
 
-	if name == "" || url == "" {
-		log.Printf("validate form missing name or url")
-		http.Error(w, "name and url is required", http.StatusBadRequest)
+	if name == "" {
+		s.renderFormError(w, r, "name is required")
+		return
+	}
+
+	if url == "" {
+		s.renderFormError(w, r, "url is required")
 		return
 	}
 
 	parsed, err := neturl.Parse(url)
 	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
 		log.Printf("validate form invalid url %q", url)
-		http.Error(w, "url must start with http:// or https://", http.StatusBadRequest)
+		s.renderFormError(w, r, "url must start with http:// or https://")
 		return
 	}
 
@@ -88,6 +100,11 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 		Monitor:   m,
 		Status:    "unknown",
 		Uptime24h: -1,
+	}
+
+	// clear any previous error, then append the new row
+	if err := components.FormError("").Render(r.Context(), w); err != nil {
+		log.Printf("render form error: %v", err)
 	}
 	if err := components.MonitorRow(ms).Render(r.Context(), w); err != nil {
 		log.Printf("render page: %v", err)
