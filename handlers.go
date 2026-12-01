@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	neturl "net/url"
 	"strconv"
 	"strings"
 
@@ -65,6 +66,13 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	parsed, err := neturl.Parse(url)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		log.Printf("validate form invalid url %q", url)
+		http.Error(w, "url must start with http:// or https://", http.StatusBadRequest)
+		return
+	}
+
 	id, err := s.store.AddMonitor(name, url)
 	if err != nil {
 		log.Printf("add monitor %v", err)
@@ -98,12 +106,6 @@ func (s *Server) handleDeleteMonitor(w http.ResponseWriter, r *http.Request) {
 
 	if err := s.store.DeleteMonitor(id); err != nil {
 		log.Printf("delete monitor %v %v", id, err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
-	}
-
-	if err := s.store.DeleteChecksByMonitorID(id); err != nil {
-		log.Printf("prune monitor checks for %v %v", id, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
