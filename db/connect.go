@@ -13,9 +13,9 @@ func NewStore(conn *sql.DB) *Store {
 	return &Store{conn}
 }
 
-func Connect() (*sql.DB, error) {
+func Connect(path string) (*sql.DB, error) {
 	// init database
-	db, err := sql.Open("sqlite3", "file:data.db?_busy_timeout=5000&_journal_mode=WAL")
+	db, err := sql.Open("sqlite3", "file:"+path+"?_busy_timeout=5000&_journal_mode=WAL")
 	if err != nil {
 		return nil, err
 	}
