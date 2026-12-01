@@ -35,8 +35,9 @@ templ Monitors(monitors []db.MonitorStatus) {
 				<th>url</th>
 				<th>status</th>
 				<th>ms</th>
-				<th>checked</th>
+				<th>uptime</th>
 				<th></th>
+				<th>checked</th>
 				<th></th>
 			</tr>
 		</thead>
@@ -102,7 +103,8 @@ templ MonitorForm() {
 		hx-on::after-request="if (event.detail.successful) this.reset()"
 	>
 		<input name="name" placeholder="name" required/>
-		<input name="url" placeholder="https://..." required/>
+		<input name="url" type="url" placeholder="https://..." required/>
 		<button type="submit">add</button>
+		<p id="form-error" class="error" role="alert"></p>
 	</form>
 }
