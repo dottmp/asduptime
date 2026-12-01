@@ -4,10 +4,14 @@ import "github.com/dottmp/asd-uptime/db"
 import "fmt"
 
 func statusClass(status string) string {
-	if status == "up" {
+	switch status {
+	case "up":
 		return "status-up"
+	case "down":
+		return "status-down"
+	default:
+		return "dim"
 	}
-	return "status-down"
 }
 
 templ MonitorPage(monitors []db.MonitorStatus) {
@@ -44,30 +48,51 @@ templ Monitors(monitors []db.MonitorStatus) {
 }
 
 templ MonitorRow(m db.MonitorStatus) {
-	<tr>
-		<td>{ m.Name }</td>
-		<td>
-			<a href={ templ.URL(m.URL) } title={ m.URL }>{ m.URL }</a>
-		</td>
-		<td class={ statusClass(m.Status) }>{ m.Status }</td>
-		<td>{ fmt.Sprintf("%dms", m.ResponseTimeMS) }</td>
-		<td class="dim">{ m.CheckedAt }</td>
-		<td>
-			<button
-				hx-delete={ fmt.Sprintf("/monitors/%d", m.ID) }
-				hx-target="closest tr"
-				hx-swap="delete"
-				hx-confirm="Delete monitor?"
-			>delete</button>
-		</td>
-	</tr>
+	if m.Status == "unknown" {
+		<tr
+			hx-get={ fmt.Sprintf("/monitors/%d/row", m.ID) }
+			hx-trigger="load delay:2s"
+			hx-swap="outerHTML"
+		>
+			@rowCells(m)
+		</tr>
+	} else {
+		<tr>
+			@rowCells(m)
+		</tr>
+	}
+}
+
+templ rowCells(m db.MonitorStatus) {
+	<td>{ m.Name }</td>
+	<td><a href={ templ.URL(m.URL) } title={ m.URL }>{ m.URL }</a></td>
+	<td class={ statusClass(m.Status) }>{ m.Status }</td>
+	<td>{ fmt.Sprintf("%dms", m.ResponseTimeMS) }</td>
+	<td>
+		if m.Uptime24h < 0 {
+			<span class="dim">—</span>
+		} else {
+			{ fmt.Sprintf("%.1f%%", m.Uptime24h) }
+		}
+	</td>
+	<td class="dim">{ m.CheckedAt }</td>
+	<td>
+		<button
+			hx-delete={ fmt.Sprintf("/monitors/%d", m.ID) }
+			hx-target="closest tr"
+			hx-swap="delete"
+			hx-confirm="Delete monitor?"
+		>
+			delete
+		</button>
+	</td>
 }
 
 templ MonitorForm() {
 	<form
 		hx-post="/monitors"
-		hx-target="#monitors"
-		hx-swap="outerHTML"
+		hx-target="#monitors tbody"
+		hx-swap="beforeend"
 		hx-on::after-request="if (event.detail.successful) this.reset()"
 	>
 		<input name="name" placeholder="name" required/>
