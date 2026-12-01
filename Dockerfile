@@ -1,4 +1,4 @@
-FROM golang:1.26 AS build
+FROM golang:1.27.4 AS build
 
 WORKDIR /app
 
@@ -16,6 +16,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
   && rm -rf /var/lib/apt/lists/*
 
 RUN useradd -r -u 10001 app
+
+RUN mkdir -p /data && chown app:app /data
 
 WORKDIR /app
 
