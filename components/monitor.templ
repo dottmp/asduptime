@@ -3,34 +3,6 @@ package components
 import "github.com/dottmp/asd-uptime/db"
 import "fmt"
 
-func statusClass(status string) string {
-	switch status {
-	case "up":
-		return "status-up"
-	case "down":
-		return "status-down"
-	default:
-		return "dim"
-	}
-}
-
-func padHistory(checks []string) []string {
-	const n = 40
-
-	out := make([]string, n)
-	for i := range out {
-		out[i] = "unknown"
-	}
-
-	if len(checks) > n {
-		checks = checks[len(checks)-n:]
-	}
-
-	copy(out, checks)
-
-	return out
-}
-
 templ MonitorPage(monitors []db.MonitorStatus) {
 	<main>
 		<nav>
@@ -117,27 +89,4 @@ templ rowCells(m db.MonitorStatus) {
 			delete
 		</button>
 	</td>
-}
-
-templ MonitorForm() {
-	<dialog id="add-dialog">
-		<form
-			hx-post="/monitors"
-			hx-target="#monitors tbody"
-			hx-swap="beforeend"
-			hx-on::after-request="if (event.detail.xhr.status === 200) { this.reset(); this.closest('dialog').close() }"
-		>
-			<input name="name" placeholder="name" required/>
-			<input name="url" type="url" placeholder="https://..." required/>
-			<p id="form-error" class="error" role="alert"></p>
-			<div class="dialog-actions">
-				<button type="button" onclick="this.closest('dialog').close()">cancel</button>
-				<button type="submit">add</button>
-			</div>
-		</form>
-	</dialog>
-}
-
-templ FormError(msg string) {
-	<p id="form-error" class="error" role="alert" hx-swap-oob="true">{ msg }</p>
 }
