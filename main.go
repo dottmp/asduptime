@@ -39,20 +39,21 @@ func main() {
 
 	//─── server ────────────────────────────────────────
 	srv := &Server{store: db.NewStore(conn), client: http.Client{Timeout: 5 * time.Second}}
+
 	go srv.StartChecker()
 
 	//─── handlers ──────────────────────────────────────
-	// static
 	mux.Handle("/static/", http.FileServer(http.FS(static)))
 
-	// main
 	mux.HandleFunc("/", srv.handlePage)
 
-	// monitors
 	mux.HandleFunc("GET /monitors", srv.handleMonitorsFragment)
 	mux.HandleFunc("POST /monitors", srv.handleAddMonitor)
+
 	mux.HandleFunc("DELETE /monitors/{id}", srv.handleDeleteMonitor)
+
 	mux.HandleFunc("GET /monitors/{id}/row", srv.handleMonitorRow)
+
 	//─── after ─────────────────────────────────────────
 	log.Printf("server running on http://localhost%s", addr)
 	log.Fatal(http.ListenAndServe(addr, mux))
