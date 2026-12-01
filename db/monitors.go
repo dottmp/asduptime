@@ -1,6 +1,7 @@
 package db
 
 import (
+	"fmt"
 	"slices"
 	"time"
 )
@@ -195,6 +196,19 @@ func (s *Store) RecordCheck(check MonitorCheck) error {
 	)
 
 	return err
+}
+
+// PruneOldChecks deletes checks older than *days*
+func (s *Store) PruneOldChecks(days int) (int64, error) {
+	res, err := s.conn.Exec(
+		`DELETE FROM monitor_checks WHERE checked_at < datetime('now', ?)`,
+		fmt.Sprintf("-%d days", days),
+	)
+	if err != nil {
+		return 0, err
+	}
+
+	return res.RowsAffected()
 }
 
 // RecentChecks returns the most recent statuses per monitor, newest first.

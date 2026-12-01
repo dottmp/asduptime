@@ -20,6 +20,9 @@ var migrations = []string{
 		error TEXT,
 		checked_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	)`,
+
+	`CREATE INDEX IF NOT EXISTS idx_monitor_checks_monitor_id
+		ON monitor_checks (monitor_id, id)`,
 }
 
 func Migrate(db *sql.DB) error {
