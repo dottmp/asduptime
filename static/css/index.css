@@ -106,22 +106,38 @@ a:hover {
 
 .dots {
   white-space: nowrap;
+  width: calc(42ch + 1rem);
+  min-width: calc(42ch + 1rem);
+  max-width: calc(42ch + 1rem);
+  padding-right: 1rem;
+  letter-spacing: 0;
+  font-variant-ligatures: none;
 }
 
-.dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 2px;
-  background-color: var(--muted);
+.dots::before {
+  content: "[";
+  color: var(--muted);
 }
 
-.dot.up {
-  background-color: var(--success);
+.dots::after {
+  content: "]";
+  color: var(--muted);
 }
 
-.dot.down {
-  background-color: var(--error);
+.ch {
+  font-weight: 700;
+}
+
+.ch.up {
+  color: var(--success);
+}
+
+.ch.down {
+  color: var(--error);
+}
+
+.ch.unknown {
+  color: var(--border);
 }
 
 /* ─── form ─────────────────────────────────────────── */
