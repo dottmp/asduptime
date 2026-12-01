@@ -64,38 +64,46 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 func (s *Store) AddMonitor(name string, url string) (int, error) {
 	res, err := s.conn.Exec(`INSERT INTO monitors (name, url) VALUES (?, ?)`, name, url)
 	if err != nil {
-		return 0, nil
+		return 0, err
 	}
 
 	id, err := res.LastInsertId()
 	if err != nil {
-		return 0, nil
+		return 0, err
 	}
 
 	return int(id), nil
 }
 
-// DeleteMonitor with {id}
+// DeleteMonitor removes a monitor and all of its checks
 func (s *Store) DeleteMonitor(id int) error {
-	_, err := s.conn.Exec(`DELETE FROM monitors WHERE id = ?`, id)
+	tx, err := s.conn.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
 
-	return err
+	if _, err := tx.Exec(`DELETE FROM monitor_checks WHERE monitor_id = ?`, id); err != nil {
+		return err
+	}
+
+	if _, err := tx.Exec(`DELETE FROM monitors WHERE id = ?`, id); err != nil {
+		return err
+	}
+
+	return tx.Commit()
 }
 
-// ListMonitorsWithStatus list monitors with statuses
-func (s *Store) ListMonitorsWithStatus() ([]MonitorStatus, error) {
-	var statuses []MonitorStatus
-
-	rows, err := s.conn.Query(`SELECT
+const monitorStatusSelect = `SELECT
 		m.id, m.name, m.url,
 		COALESCE(c.status, 'unknown'),
 		COALESCE(c.response_time_ms, 0),
 		COALESCE(c.checked_at, ''),
 		COALESCE((
-    	SELECT ROUND(100.0 * SUM(CASE WHEN status = 'up' THEN 1 ELSE 0 END) / COUNT(*), 1)
-    	FROM monitor_checks
-    	WHERE monitor_id = m.id
-      AND checked_at >= datetime('now', '-1 day')
+			SELECT ROUND(100.0 * SUM(CASE WHEN status = 'up' THEN 1 ELSE 0 END) / COUNT(*), 1)
+			FROM monitor_checks
+			WHERE monitor_id = m.id
+			  AND checked_at >= datetime('now', '-1 day')
 		), -1) AS uptime_24h
 	FROM monitors m
 	LEFT JOIN monitor_checks c
@@ -104,8 +112,27 @@ func (s *Store) ListMonitorsWithStatus() ([]MonitorStatus, error) {
 			WHERE monitor_id = m.id
 			ORDER BY id DESC
 			LIMIT 1
-		)
-	ORDER BY m.id`)
+		)`
+
+type scanner interface {
+	Scan(dest ...any) error
+}
+
+func scanMonitorStatus(row scanner) (MonitorStatus, error) {
+	var ms MonitorStatus
+	err := row.Scan(
+		&ms.ID, &ms.Name, &ms.URL,
+		&ms.Status, &ms.ResponseTimeMS,
+		&ms.CheckedAt, &ms.Uptime24h,
+	)
+	return ms, err
+}
+
+// ListMonitorsWithStatus list monitors with statuses
+func (s *Store) ListMonitorsWithStatus() ([]MonitorStatus, error) {
+	var statuses []MonitorStatus
+
+	rows, err := s.conn.Query(monitorStatusSelect + ` ORDER BY m.id`)
 	if err != nil {
 		return nil, err
 	}
@@ -113,25 +140,11 @@ func (s *Store) ListMonitorsWithStatus() ([]MonitorStatus, error) {
 	defer func() { _ = rows.Close() }()
 
 	for rows.Next() {
-
-		var id int
-		var name, url, status, checkedAt string
-		var responseTimeMS int64
-		var uptime24h float64
-
-		if err := rows.Scan(&id, &name, &url, &status, &responseTimeMS, &checkedAt, &uptime24h); err != nil {
+		ms, err := scanMonitorStatus(rows)
+		if err != nil {
 			return nil, err
 		}
-
-		statuses = append(statuses, MonitorStatus{
-			ID:             id,
-			Name:           name,
-			URL:            url,
-			Status:         status,
-			ResponseTimeMS: responseTimeMS,
-			CheckedAt:      checkedAt,
-			Uptime24h:      uptime24h,
-		})
+		statuses = append(statuses, ms)
 	}
 
 	if err := rows.Err(); err != nil {
@@ -153,42 +166,26 @@ func (s *Store) ListMonitorsWithStatus() ([]MonitorStatus, error) {
 	return statuses, nil
 }
 
+// GetMonitorStatus returns a single monitor with its latest check and status.
 func (s *Store) GetMonitorStatus(id int) (MonitorStatus, error) {
-	var ms MonitorStatus
-
-	err := s.conn.QueryRow(`SELECT
-		m.id, m.name, m.url,
-		COALESCE(c.status, 'unknown'),
-		COALESCE(c.response_time_ms, 0),
-		COALESCE(c.checked_at, ''),
-		COALESCE((
-			SELECT ROUND(100.0 * SUM(CASE WHEN status = 'up' THEN 1 ELSE 0 END) / COUNT(*), 1)
-			FROM monitor_checks
-			WHERE monitor_id = m.id
-			  AND checked_at >= datetime('now', '-1 day')
-		), -1) AS uptime_24h
-	FROM monitors m
-	LEFT JOIN monitor_checks c
-		ON c.id = (
-			SELECT id FROM monitor_checks
-			WHERE monitor_id = m.id
-			ORDER BY id DESC
-			LIMIT 1
-		)
-	WHERE m.id = ?`, id).Scan(
-		&ms.ID,
-		&ms.Name, &ms.URL,
-		&ms.Status, &ms.ResponseTimeMS,
-		&ms.CheckedAt, &ms.Uptime24h,
-	)
+	ms, err := scanMonitorStatus(s.conn.QueryRow(monitorStatusSelect+` WHERE m.id = ?`, id))
 	if err != nil {
 		return MonitorStatus{}, err
 	}
 
+	checks, err := s.RecentChecks(40, 1)
+	if err != nil {
+		return MonitorStatus{}, err
+	}
+
+	monitorChecks := checks[id]
+	slices.Reverse(monitorChecks)
+	ms.Checks = monitorChecks
+
 	return ms, nil
 }
 
-//─── checks ────────────────────────────────────────
+// ─── checks ────────────────────────────────────────
 
 // RecordCheck records checks
 func (s *Store) RecordCheck(check MonitorCheck) error {
@@ -200,13 +197,7 @@ func (s *Store) RecordCheck(check MonitorCheck) error {
 	return err
 }
 
-// DeleteChecksByMonitorID prunes all checks for a certain monitor
-func (s *Store) DeleteChecksByMonitorID(id int) error {
-	_, err := s.conn.Exec("DELETE FROM monitor_checks WHERE monitor_id = ?", id)
-
-	return err
-}
-
+// RecentChecks returns the most recent statuses per monitor, newest first.
 func (s *Store) RecentChecks(perMonitor int, monitorCount int) (map[int][]string, error) {
 	checks := make(map[int][]string)
 
@@ -223,6 +214,7 @@ func (s *Store) RecentChecks(perMonitor int, monitorCount int) (map[int][]string
 	for rows.Next() {
 		var monitorID int
 		var status string
+
 		if err := rows.Scan(&monitorID, &status); err != nil {
 			return nil, err
 		}
