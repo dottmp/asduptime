@@ -38,21 +38,21 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
-thead {
-  display: none;
-}
-
 th {
   text-align: left;
   font-weight: 400;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
-  padding: 0 1rem 0.35rem 0;
+  padding: 0 0.35rem 0.35rem 0;
 }
 
 td {
   padding: 0.2rem 1rem 0.2rem 0;
   vertical-align: top;
+}
+
+tbody tr:first-child td {
+  padding-top: 0.75rem;
 }
 
 th:last-child,
@@ -161,6 +161,10 @@ button:hover {
   body {
     padding: 1rem;
     font-size: 13px;
+  }
+
+  thead {
+    display: none;
   }
 
   tr {
