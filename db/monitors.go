@@ -1,6 +1,7 @@
 package db
 
 import (
+	"slices"
 	"time"
 )
 
@@ -16,6 +17,7 @@ type MonitorStatus struct {
 	ResponseTimeMS int64
 	Uptime24h      float64
 	CheckedAt      string
+	Checks         []string
 }
 
 type MonitorCheck struct {
@@ -136,6 +138,18 @@ func (s *Store) ListMonitorsWithStatus() ([]MonitorStatus, error) {
 		return nil, err
 	}
 
+	checks, err := s.RecentChecks(40, len(statuses))
+	if err != nil {
+		return nil, err
+	}
+
+	for i := range statuses {
+		monitorChecks := checks[statuses[i].ID]
+		// oldest check first
+		slices.Reverse(monitorChecks)
+		statuses[i].Checks = monitorChecks
+	}
+
 	return statuses, nil
 }
 
@@ -191,4 +205,36 @@ func (s *Store) DeleteChecksByMonitorID(id int) error {
 	_, err := s.conn.Exec("DELETE FROM monitor_checks WHERE monitor_id = ?", id)
 
 	return err
+}
+
+func (s *Store) RecentChecks(perMonitor int, monitorCount int) (map[int][]string, error) {
+	checks := make(map[int][]string)
+
+	rows, err := s.conn.Query(
+		`SELECT monitor_id, status FROM monitor_checks ORDER BY id DESC LIMIT ?`,
+		perMonitor*monitorCount,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	defer func() { _ = rows.Close() }()
+
+	for rows.Next() {
+		var monitorID int
+		var status string
+		if err := rows.Scan(&monitorID, &status); err != nil {
+			return nil, err
+		}
+
+		if len(checks[monitorID]) < perMonitor {
+			checks[monitorID] = append(checks[monitorID], status)
+		}
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return checks, nil
 }

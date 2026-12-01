@@ -37,6 +37,7 @@ templ Monitors(monitors []db.MonitorStatus) {
 				<th>ms</th>
 				<th>checked</th>
 				<th></th>
+				<th></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -73,6 +74,11 @@ templ rowCells(m db.MonitorStatus) {
 			<span class="dim">—</span>
 		} else {
 			{ fmt.Sprintf("%.1f%%", m.Uptime24h) }
+		}
+	</td>
+	<td class="dots">
+		for _, s := range m.Checks {
+			<span class={ "dot " + s }></span>
 		}
 	</td>
 	<td class="dim">{ m.CheckedAt }</td>

@@ -93,6 +93,26 @@ a:hover {
   color: var(--muted);
 }
 
+.dots {
+  white-space: nowrap;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 2px;
+  background-color: var(--muted);
+}
+
+.dot.up {
+  background-color: var(--success);
+}
+
+.dot.down {
+  background-color: var(--error);
+}
+
 /* ─── form ─────────────────────────────────────────── */
 
 form {
