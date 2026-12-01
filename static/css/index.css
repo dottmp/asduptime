@@ -98,6 +98,12 @@ a:hover {
   color: var(--muted);
 }
 
+.error {
+  color: var(--error);
+  margin: 0.5rem 0 0;
+  font-size: 13px;
+}
+
 .dots {
   white-space: nowrap;
 }
