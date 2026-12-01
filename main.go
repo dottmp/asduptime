@@ -24,7 +24,7 @@ func main() {
 	log.Printf("starting server...")
 
 	//─── configs ───────────────────────────────────────
-	port := flag.String("port", envOr("PORT", "8080"), "port to listen on")
+	port := flag.String("port", envOr("APP_PORT", "8080"), "port to listen on")
 	dbPath := flag.String("db", envOr("DB_PATH", "data.db"), "path to the sqlite db file")
 	flag.Parse()
 
