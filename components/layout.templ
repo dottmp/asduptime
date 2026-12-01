@@ -15,6 +15,34 @@ templ Layout(children ...templ.Component) {
 			for _, child := range children {
 				@child
 			}
+			@Footer()
 		</body>
 	</html>
+}
+
+templ Footer() {
+	<footer>
+		<p>
+			<a href="https://dottmp.dev/">
+				&#169; <span>{ getCopyRightYear() }</span> dottmp
+			</a>
+			|
+			<a
+				class="btn btn-link"
+				href="https://github.com/dottmp/snowflake-proxy"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				github repo
+			</a>
+			|
+			<a
+				href="https://github.com/dottmp/snowflake-proxy/blob/main/LICENSE"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				mit license
+			</a>
+		</p>
+	</footer>
 }
