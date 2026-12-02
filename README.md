@@ -1,7 +1,6 @@
 # asduptime
 
-
-<img width="600" height="screenshot of asduptime" alt="screenshot_20261202_105937-region" src="https://github.com/user-attachments/assets/41728814-1b5d-4c14-a17f-93fe77b528ce" />
+<img width="600" height="screenshot of asduptime"  src="https://github.com/user-attachments/assets/f2327f5a-f079-4447-9c7b-9533979364a9" />
 
 Very simple uptime tool written in go. Using it to check the uptime of my sites and self hosted services.
 
