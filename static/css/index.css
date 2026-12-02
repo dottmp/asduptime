@@ -228,6 +228,51 @@ button:hover {
   color: var(--muted);
 }
 
+.spinner {
+  display: inline-grid;
+  width: 1ch;
+  justify-items: start;
+  font-variant-ligatures: none;
+}
+
+.spinner > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  animation: spinner-step 0.5s step-end infinite;
+}
+
+.spinner > span:nth-child(2) {
+  animation-delay: 0.125s;
+}
+
+.spinner > span:nth-child(3) {
+  animation-delay: 0.25s;
+}
+
+.spinner > span:nth-child(4) {
+  animation-delay: 0.375s;
+}
+
+@keyframes spinner-step {
+  0% {
+    visibility: visible;
+  }
+
+  25% {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner > span {
+    animation: none;
+  }
+
+  .spinner > span:first-child {
+    visibility: visible;
+  }
+}
+
 .history {
   white-space: nowrap;
   width: calc(42ch + 1rem);

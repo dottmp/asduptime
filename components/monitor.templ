@@ -71,7 +71,13 @@ templ MonitorRow(m db.MonitorStatus) {
 
 templ summaryCells(m db.MonitorStatus) {
 	<td class="monitors__name">{ m.Name }</td>
-	<td class={ statusClass(m.Status) }>{ m.Status }</td>
+	<td class={ statusClass(m.Status) }>
+		if m.Status == "unknown" {
+			@spinner()
+		} else {
+			{ m.Status }
+		}
+	</td>
 	<td class="monitors__uptime">
 		if m.Uptime24h < 0 {
 			<span class="monitors__uptime-value text-muted">—</span>
@@ -88,6 +94,15 @@ templ summaryCells(m db.MonitorStatus) {
 			}
 		</span>
 	</td>
+}
+
+templ spinner() {
+	<span class="spinner" role="status" aria-label="checking">
+		<span aria-hidden="true">|</span>
+		<span aria-hidden="true">/</span>
+		<span aria-hidden="true">-</span>
+		<span aria-hidden="true">\</span>
+	</span>
 }
 
 templ detailRow(m db.MonitorStatus) {
