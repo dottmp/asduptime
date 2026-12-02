@@ -1,5 +1,8 @@
 # asduptime
 
+> [!WARNING]
+> This is my personal project. It may change completely, or break, at any time. Use it at your own risk.
+
 <img width="1338" height="554" alt="image" src="https://github.com/user-attachments/assets/2a96ea0c-6eb4-4f5a-b4d9-828d909ed233" />
 
 Very simple uptime tool written in go. Using it to check the uptime of my sites and self hosted services.
@@ -21,9 +24,9 @@ The first run creates `data.db` in the project folder and adds two example monit
 
 ## Configuration
 
-| Env var       | Default | Meaning                                                    |
-| ------------- | ------- | ---------------------------------------------------------- |
-| `APP_PORT`    | `8080`  | port to listen on                                          |
+| Env var       | Default | Meaning                                                   |
+| ------------- | ------- | --------------------------------------------------------- |
+| `APP_PORT`    | `8080`  | port to listen on                                         |
 | `SOURCE_REPO` | -       | your fork's url, e.g. `https://github.com/you/asduptime`. |
 
 ## Build a binary
@@ -33,10 +36,6 @@ go tool templ generate
 go build -o asduptime
 ./asduptime
 ```
-
-## Releasing
-
-Maintainers only. Commit conventions and the release steps are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Project layout
 
