@@ -93,7 +93,7 @@ jobs:
         env:
           TAGS: ${{ steps.meta.outputs.tags }}
 
-      - name: Create GitHub release
+      - name: Create or update GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NOTES: ${{ steps.notes.outputs.changelog }}
@@ -104,7 +104,15 @@ jobs:
           esac
 
           printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
-          gh release create "${GITHUB_REF_NAME}" \
-            --title "${GITHUB_REF_NAME}" \
-            --notes-file "$RUNNER_TEMP/notes.md" \
-            $prerelease
+
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release edit "${GITHUB_REF_NAME}" \
+              --title "${GITHUB_REF_NAME}" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              $prerelease
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              --title "${GITHUB_REF_NAME}" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              $prerelease
+          fi
