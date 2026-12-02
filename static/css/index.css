@@ -35,6 +35,8 @@ body {
 }
 
 main {
+  max-width: 76rem;
+
   width: 100%;
   margin: 0 auto;
 }
@@ -198,9 +200,6 @@ button:hover {
 }
 
 .monitor__meta {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
   white-space: nowrap;
 }
 
