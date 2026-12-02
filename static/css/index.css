@@ -1,4 +1,8 @@
 @import "./tokens.css";
+
+/* || Base
+   Element rules only for page-wide defaults. Components use classes. */
+
 *,
 *::before,
 *::after {
@@ -9,6 +13,7 @@
   background-color: var(--foreground);
   color: var(--background);
 }
+
 html,
 body {
   margin: 0;
@@ -49,212 +54,16 @@ h2 {
 p {
   font-size: 0.75rem;
   line-height: 1.25rem;
-  color: var(--muted-foreground);
-}
-
-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-footer {
-  margin-top: auto;
-  width: 100%;
-  padding: 1rem;
-  text-align: center;
-}
-
-/* ─── table ────────────────────────────────────────── */
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-th {
-  text-align: left;
-  font-weight: 400;
   color: var(--muted);
-  border-bottom: 1px solid var(--border);
-  padding: 0 0.35rem 0.35rem 0;
-}
-
-td {
-  padding: 0.2rem 1rem 0.2rem 0;
-  vertical-align: top;
-}
-
-tbody tr:first-child td {
-  padding-top: 0.75rem;
-}
-
-th:last-child,
-td:last-child {
-  padding-right: 0;
-  width: 1%;
-  text-align: right;
-  white-space: nowrap;
 }
 
 a {
-  display: inline-block;
-  max-width: 40ch;
-  color: var(--foreground);
+  color: inherit;
   text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: bottom;
 }
 
 a:hover {
   text-decoration: underline;
-}
-
-/* ─── status ───────────────────────────────────────── */
-
-.status-up {
-  color: var(--success);
-}
-
-.status-down {
-  color: var(--error);
-}
-
-.dim {
-  color: var(--muted);
-}
-
-.error-field {
-  color: var(--error);
-  margin: 0.5rem 0 0;
-  font-size: 13px;
-}
-
-.error {
-  color: var(--error);
-}
-
-.error-btn {
-  color: var(--error);
-}
-
-.error-btn:hover {
-  color: var(--error);
-}
-
-.dots {
-  white-space: nowrap;
-  width: calc(42ch + 1rem);
-  min-width: calc(42ch + 1rem);
-  max-width: calc(42ch + 1rem);
-  padding-right: 1rem;
-  letter-spacing: 0;
-  font-variant-ligatures: none;
-}
-
-.dots::before {
-  content: "[";
-  color: var(--muted);
-}
-
-.dots::after {
-  content: "]";
-  color: var(--muted);
-}
-
-.ch {
-  font-weight: 700;
-}
-
-.ch.up {
-  color: var(--success);
-}
-
-.ch.down {
-  color: var(--error);
-}
-
-.ch.unknown {
-  color: var(--border);
-}
-
-/* ─── form ─────────────────────────────────────────── */
-
-dialog {
-  width: min(28rem, 90vw);
-  padding: 1.25rem;
-  background-color: var(--background);
-  color: var(--foreground);
-  border: 1px solid var(--border);
-}
-
-dialog::backdrop {
-  background-color: rgb(0 0 0 / 0.6);
-}
-
-dialog form {
-  margin: 0;
-  padding: 0;
-  border-top: none;
-  flex-direction: column;
-  align-items: stretch;
-}
-
-dialog header {
-  margin-bottom: 8px;
-}
-
-dialog h2 {
-  font-size: 12px;
-  font-weight: 500;
-  margin: 0;
-}
-
-dialog .desc {
-  margin: 0.25rem 0 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-dialog .dialog-actions {
-  margin-top: 1rem;
-}
-
-.dialog-actions {
-  display: flex;
-  gap: 1rem;
-  justify-content: flex-end;
-}
-
-form {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
-
-input {
-  all: unset;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  color: var(--foreground);
-  border-bottom: 1px solid var(--border);
-  padding: 0.1rem 0;
-  min-width: 14rem;
-  flex: 1;
-}
-
-input:focus {
-  border-bottom-color: var(--foreground);
-}
-
-input::placeholder {
-  color: var(--muted);
 }
 
 button {
@@ -270,14 +79,216 @@ button:hover {
   text-decoration: underline;
 }
 
-label {
+/* || Utilities */
+
+.text-muted {
+  color: var(--muted);
+}
+
+/* || Footer */
+
+.footer {
+  color: var(--muted);
+  margin-top: auto;
+  width: 100%;
+  padding: 1rem;
+  text-align: center;
+}
+
+.footer__link {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.footer__link--plain {
+  text-decoration: none;
+}
+
+.footer__link:hover {
+  color: var(--foreground);
+}
+
+/* || Page nav */
+
+.page-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* || Monitors table */
+
+.monitors {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.monitors th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  padding: 0 0.35rem 0.35rem 0;
+}
+
+.monitors td {
+  padding: 0.2rem 1rem 0.2rem 0;
+  vertical-align: top;
+}
+
+.monitors tbody tr:first-child td {
+  padding-top: 0.75rem;
+}
+
+.monitors__link {
+  display: inline-block;
+  max-width: 40ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.monitors__actions {
+  padding-right: 0;
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.status--up {
+  color: var(--success);
+}
+
+.status--down {
+  color: var(--error);
+}
+
+.status--unknown {
+  color: var(--muted);
+}
+
+.history {
+  white-space: nowrap;
+  width: calc(42ch + 1rem);
+  min-width: calc(42ch + 1rem);
+  max-width: calc(42ch + 1rem);
+  padding-right: 1rem;
+  letter-spacing: 0;
+  font-variant-ligatures: none;
+}
+
+.history::before {
+  content: "[";
+  color: var(--muted);
+}
+
+.history::after {
+  content: "]";
+  color: var(--muted);
+}
+
+.history__char {
+  font-weight: 700;
+}
+
+.history__char--up {
+  color: var(--success);
+}
+
+.history__char--down {
+  color: var(--error);
+}
+
+.history__char--unknown {
+  color: var(--border);
+}
+
+/* || Dialog */
+
+.dialog {
+  width: min(28rem, 90vw);
+  padding: 1.25rem;
+  background-color: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+.dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.6);
+}
+
+.dialog__header {
+  margin-bottom: 8px;
+}
+
+.dialog__title {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.dialog__desc {
+  margin: 0.25rem 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dialog__actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+/* || Form */
+
+.form {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.dialog .form {
+  margin: 0;
+  padding: 0;
+  border-top: none;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.form input {
+  all: unset;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--foreground);
+  border-bottom: 1px solid var(--border);
+  padding: 0.1rem 0;
+  min-width: 14rem;
+  flex: 1;
+}
+
+.form input:focus {
+  border-bottom-color: var(--foreground);
+}
+
+.form input::placeholder {
+  color: var(--muted);
+}
+
+.form label {
   display: flex;
   gap: 0.5rem;
   align-items: center;
   color: var(--muted);
 }
 
-select {
+.form select {
   font-family: var(--font-mono);
   font-size: 14px;
   color: var(--foreground);
@@ -288,11 +299,25 @@ select {
   cursor: pointer;
 }
 
-select:focus {
+.form select:focus {
   border-color: var(--foreground);
 }
 
-/* ─── small screens ────────────────────────────────── */
+.button--danger {
+  color: var(--error);
+}
+
+.button--danger:hover {
+  color: var(--error);
+}
+
+.form-error {
+  color: var(--error);
+  margin: 0.5rem 0 0;
+  font-size: 13px;
+}
+
+/* || Small screens */
 
 @media (max-width: 640px) {
   body {
@@ -300,53 +325,47 @@ select:focus {
     font-size: 13px;
   }
 
-  thead {
+  .monitors thead {
     display: none;
   }
 
-  tr {
+  .monitors tr {
     display: flex;
     flex-wrap: wrap;
     gap: 0.15rem 0.75rem;
     padding: 0.6rem 0;
   }
 
-  td {
+  .monitors td {
     display: block;
     padding: 0;
   }
 
-  td:nth-child(1) {
+  .monitors__name {
     flex-basis: 100%;
     font-weight: 700;
   }
 
-  td:nth-child(2) {
+  .monitors__url {
     flex-basis: 100%;
   }
 
-  td:last-child {
+  .monitors__actions {
     width: auto;
     margin-left: auto;
     text-align: left;
   }
 
-  a {
+  .monitors__link {
     max-width: 100%;
   }
 
-  form {
+  .form {
     flex-direction: column;
     align-items: stretch;
   }
 
-  input {
+  .form input {
     min-width: 0;
   }
-}
-
-/*─── components ──────────────────────────────────── */
-
-#monitors {
-  margin-top: 1rem;
 }

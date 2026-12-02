@@ -21,15 +21,15 @@ templ Layout(links FooterLinks, children ...templ.Component) {
 }
 
 templ Footer(links FooterLinks) {
-	<footer>
+	<footer class="footer">
 		<p>
-			<a href="https://dottmp.dev/">
+			<a class="footer__link footer__link--plain" href="https://dottmp.dev/">
 				&#169; <span>{ getCopyRightYear() }</span> dottmp
 			</a>
 			|
 			if links.Modified == "" {
 				<a
-					class="btn btn-link"
+					class="footer__link"
 					href="https://github.com/dottmp/"
 					target="_blank"
 					rel="noopener noreferrer"
@@ -38,6 +38,7 @@ templ Footer(links FooterLinks) {
 				</a>
 			} else {
 				<a
+					class="footer__link"
 					href={ templ.URL(links.Original) }
 					target="_blank"
 					rel="noopener noreferrer"
@@ -46,6 +47,7 @@ templ Footer(links FooterLinks) {
 				</a>
 				&#47;
 				<a
+					class="footer__link"
 					href={ templ.URL(links.Modified) }
 					target="_blank"
 					rel="noopener noreferrer"
@@ -55,6 +57,7 @@ templ Footer(links FooterLinks) {
 			}
 			|
 			<a
+				class="footer__link"
 				href={ templ.URL(links.Repo() + "/raw/refs/heads/main/LICENSE") }
 				target="_blank"
 				rel="noopener noreferrer"

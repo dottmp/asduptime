@@ -5,7 +5,7 @@ import "fmt"
 
 templ MonitorPage(monitors []db.MonitorStatus) {
 	<main>
-		<nav>
+		<nav class="page-nav">
 			<h1>asduptime</h1>
 			<button onclick="document.getElementById('add-dialog').showModal()">add monitor</button>
 		</nav>
@@ -21,6 +21,7 @@ templ MonitorPage(monitors []db.MonitorStatus) {
 templ Monitors(monitors []db.MonitorStatus) {
 	<table
 		id="monitors"
+		class="monitors"
 		hx-get="/monitors"
 		hx-trigger="every 30s"
 		hx-swap="outerHTML"
@@ -35,7 +36,7 @@ templ Monitors(monitors []db.MonitorStatus) {
 				<th>every</th>
 				<th></th>
 				<th>checked</th>
-				<th></th>
+				<th class="monitors__actions"></th>
 			</tr>
 		</thead>
 		<tbody>
@@ -64,29 +65,31 @@ templ MonitorRow(m db.MonitorStatus) {
 }
 
 templ rowCells(m db.MonitorStatus) {
-	<td>{ m.Name }</td>
-	<td><a href={ templ.URL(m.URL) } title={ m.URL }>{ m.URL }</a></td>
+	<td class="monitors__name">{ m.Name }</td>
+	<td class="monitors__url">
+		<a class="monitors__link" href={ templ.URL(m.URL) } title={ m.URL }>{ m.URL }</a>
+	</td>
 	<td class={ statusClass(m.Status) }>{ m.Status }</td>
 	<td>{ fmt.Sprintf("%dms", m.ResponseTimeMS) }</td>
 	<td>
 		if m.Uptime24h < 0 {
-			<span class="dim">—</span>
+			<span class="text-muted">—</span>
 		} else {
 			{ fmt.Sprintf("%.1f%%", m.Uptime24h) }
 		}
 	</td>
-	<td class="dim">{ intervalLabel(m.IntervalSeconds) }</td>
-	<td class="dots">
+	<td class="text-muted">{ intervalLabel(m.IntervalSeconds) }</td>
+	<td class="history">
 		for _, s := range padHistory(m.Checks) {
 			if s == "unknown" {
-				<span class="ch unknown">.</span>
+				<span class="history__char history__char--unknown">.</span>
 			} else {
-				<span class={ "ch " + s }>#</span>
+				<span class={ "history__char history__char--" + s }>#</span>
 			}
 		}
 	</td>
-	<td class="dim">{ m.CheckedAt }</td>
-	<td>
+	<td class="text-muted">{ m.CheckedAt }</td>
+	<td class="monitors__actions">
 		<button
 			hx-get={ fmt.Sprintf("/monitors/%d/edit", m.ID) }
 			hx-target="#dialogs"

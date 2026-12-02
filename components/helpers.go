@@ -88,11 +88,11 @@ func intervalLabel(seconds int) string {
 func statusClass(status string) string {
 	switch status {
 	case "up":
-		return "status-up"
+		return "status status--up"
 	case "down":
-		return "status-down"
+		return "status status--down"
 	default:
-		return "dim"
+		return "status status--unknown"
 	}
 }
 

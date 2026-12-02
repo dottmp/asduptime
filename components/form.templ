@@ -8,9 +8,10 @@ import (
 
 // ─── dialogs ───────────────────────────────────────
 templ MonitorForm() {
-	<dialog id="add-dialog">
+	<dialog class="dialog" id="add-dialog">
 		@dialogHeader("add monitor", "")
 		<form
+			class="form"
 			hx-post="/monitors"
 			hx-target="#monitors tbody"
 			hx-swap="beforeend"
@@ -18,7 +19,7 @@ templ MonitorForm() {
 		>
 			@monitorFields(db.Monitor{IntervalSeconds: db.DefaultInterval})
 			@FieldError("add-error", "")
-			<div class="dialog-actions">
+			<div class="dialog__actions">
 				<button type="button" onclick="this.closest('dialog').close()">cancel</button>
 				<button type="submit">add</button>
 			</div>
@@ -27,9 +28,10 @@ templ MonitorForm() {
 }
 
 templ EditDialog(m db.Monitor) {
-	<dialog id="edit-dialog">
+	<dialog class="dialog" id="edit-dialog">
 		@dialogHeader("edit monitor", "")
 		<form
+			class="form"
 			hx-put={ fmt.Sprintf("/monitors/%d", m.ID) }
 			hx-target={ fmt.Sprintf("#monitor-%d", m.ID) }
 			hx-swap="outerHTML"
@@ -37,7 +39,7 @@ templ EditDialog(m db.Monitor) {
 		>
 			@monitorFields(m)
 			@FieldError("edit-error", "")
-			<div class="dialog-actions">
+			<div class="dialog__actions">
 				<button type="button" onclick="this.closest('dialog').close()">cancel</button>
 				<button type="submit">save</button>
 			</div>
@@ -46,13 +48,13 @@ templ EditDialog(m db.Monitor) {
 }
 
 templ DeleteDialog(m db.Monitor) {
-	<dialog id="delete-dialog">
+	<dialog class="dialog" id="delete-dialog">
 		@dialogHeader("delete monitor", "removes "+m.Name+" and its history. can't be undone.")
-		<div class="dialog-actions">
+		<div class="dialog__actions">
 			<button type="button" onclick="this.closest('dialog').close()">cancel</button>
 			<button
 				type="button"
-				class="error-btn"
+				class="button--danger"
 				hx-delete={ fmt.Sprintf("/monitors/%d", m.ID) }
 				hx-target={ fmt.Sprintf("#monitor-%d", m.ID) }
 				hx-swap="delete"
@@ -65,10 +67,10 @@ templ DeleteDialog(m db.Monitor) {
 }
 
 templ dialogHeader(title string, description string) {
-	<header>
-		<h2>{ title }</h2>
+	<header class="dialog__header">
+		<h2 class="dialog__title">{ title }</h2>
 		if description != "" {
-			<p class="desc">{ description }</p>
+			<p class="dialog__desc">{ description }</p>
 		}
 	</header>
 }
@@ -88,5 +90,5 @@ templ monitorFields(m db.Monitor) {
 }
 
 templ FieldError(id string, msg string) {
-	<p id={ id } class="error-field" role="alert" hx-swap-oob="true">{ msg }</p>
+	<p id={ id } class="form-error" role="alert" hx-swap-oob="true">{ msg }</p>
 }
