@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"os"
 	"runtime"
-	"time"
+	"sync"
 
 	"github.com/dottmp/asduptime/components"
 	"github.com/dottmp/asduptime/db"
@@ -21,8 +21,9 @@ var static embed.FS
 var version = "dev"
 
 type Server struct {
-	store  *db.Store
-	client http.Client
+	store    *db.Store
+	client   http.Client
+	inFlight sync.Map
 }
 
 func main() {
@@ -72,7 +73,7 @@ func main() {
 
 	srv := &Server{
 		store:  db.NewStore(conn),
-		client: http.Client{Timeout: 5 * time.Second},
+		client: http.Client{},
 	}
 
 	go srv.StartChecker()

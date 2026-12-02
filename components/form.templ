@@ -17,7 +17,7 @@ templ MonitorForm() {
 			hx-swap="beforeend"
 			hx-on::after-request="if (event.detail.xhr.status === 200) { this.reset(); this.closest('dialog').close() }"
 		>
-			@monitorFields(db.Monitor{IntervalSeconds: db.DefaultInterval})
+			@monitorFields(db.Monitor{IntervalSeconds: db.DefaultInterval, TimeoutSeconds: db.DefaultTimeout, Retries: db.DefaultRetries})
 			@FieldError("add-error", "")
 			<div class="dialog__actions">
 				<button type="button" onclick="this.closest('dialog').close()">cancel</button>
@@ -83,6 +83,22 @@ templ monitorFields(m db.Monitor) {
 		every
 		<select name="interval_seconds">
 			for _, o := range intervalOptions(m.IntervalSeconds) {
+				<option value={ o.Value } selected?={ o.Selected }>{ o.Label }</option>
+			}
+		</select>
+	</label>
+	<label>
+		timeout
+		<select name="timeout_seconds">
+			for _, o := range timeoutOptions(m.TimeoutSeconds) {
+				<option value={ o.Value } selected?={ o.Selected }>{ o.Label }</option>
+			}
+		</select>
+	</label>
+	<label>
+		retries
+		<select name="retries">
+			for _, o := range retryOptions(m.Retries) {
 				<option value={ o.Value } selected?={ o.Selected }>{ o.Label }</option>
 			}
 		</select>

@@ -11,6 +11,8 @@ type Monitor struct {
 	Name            string
 	URL             string
 	IntervalSeconds int
+	TimeoutSeconds  int
+	Retries         int
 	LastCheckedAt   string
 }
 
@@ -21,6 +23,24 @@ const DefaultInterval = 30
 
 func ValidInterval(seconds int) bool {
 	return slices.Contains(Intervals, seconds)
+}
+
+// Timeouts are the request timeouts a monitor can use, in seconds.
+var Timeouts = []int{1, 3, 5, 10, 15, 30}
+
+const DefaultTimeout = 5
+
+func ValidTimeout(seconds int) bool {
+	return slices.Contains(Timeouts, seconds)
+}
+
+// Retries are the extra attempts a monitor gets before it counts as down.
+var Retries = []int{0, 1, 2, 3, 5}
+
+const DefaultRetries = 2
+
+func ValidRetries(n int) bool {
+	return slices.Contains(Retries, n)
 }
 
 func (m Monitor) Due(now time.Time) bool {
@@ -42,6 +62,7 @@ type MonitorStatus struct {
 	ResponseTimeMS int64
 	Uptime24h      float64
 	CheckedAt      string
+	Error          string
 	Checks         []string
 }
 
@@ -61,6 +82,7 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 	var monitors []Monitor
 
 	rows, err := s.conn.Query(`SELECT m.id, m.name, m.url, m.interval_seconds,
+			m.timeout_seconds, m.retries,
 			COALESCE((
 				SELECT checked_at FROM monitor_checks
 				WHERE monitor_id = m.id
@@ -77,7 +99,10 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 	for rows.Next() {
 		var m Monitor
 
-		if err := rows.Scan(&m.ID, &m.Name, &m.URL, &m.IntervalSeconds, &m.LastCheckedAt); err != nil {
+		if err := rows.Scan(
+			&m.ID, &m.Name, &m.URL, &m.IntervalSeconds,
+			&m.TimeoutSeconds, &m.Retries, &m.LastCheckedAt,
+		); err != nil {
 			return nil, err
 		}
 
@@ -92,10 +117,10 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 }
 
 // AddMonitor adds a new monitor
-func (s *Store) AddMonitor(name string, url string, intervalSeconds int) (int, error) {
+func (s *Store) AddMonitor(name string, url string, intervalSeconds, timeoutSeconds, retries int) (int, error) {
 	res, err := s.conn.Exec(
-		`INSERT INTO monitors (name, url, interval_seconds) VALUES (?, ?, ?)`,
-		name, url, intervalSeconds,
+		`INSERT INTO monitors (name, url, interval_seconds, timeout_seconds, retries) VALUES (?, ?, ?, ?, ?)`,
+		name, url, intervalSeconds, timeoutSeconds, retries,
 	)
 	if err != nil {
 		return 0, err
@@ -114,18 +139,18 @@ func (s *Store) GetMonitor(id int) (Monitor, error) {
 	var m Monitor
 
 	err := s.conn.QueryRow(
-		`SELECT id, name, url, interval_seconds FROM monitors WHERE id = ?`,
+		`SELECT id, name, url, interval_seconds, timeout_seconds, retries FROM monitors WHERE id = ?`,
 		id,
-	).Scan(&m.ID, &m.Name, &m.URL, &m.IntervalSeconds)
+	).Scan(&m.ID, &m.Name, &m.URL, &m.IntervalSeconds, &m.TimeoutSeconds, &m.Retries)
 
 	return m, err
 }
 
-// UpdateMonitor changes a monitors name, url and check interval
-func (s *Store) UpdateMonitor(id int, name string, url string, intervalSeconds int) error {
+// UpdateMonitor changes a monitor's name, url and check settings
+func (s *Store) UpdateMonitor(id int, name string, url string, intervalSeconds, timeoutSeconds, retries int) error {
 	_, err := s.conn.Exec(
-		`UPDATE monitors SET name = ?, url = ?, interval_seconds = ? WHERE id = ?`,
-		name, url, intervalSeconds, id,
+		`UPDATE monitors SET name = ?, url = ?, interval_seconds = ?, timeout_seconds = ?, retries = ? WHERE id = ?`,
+		name, url, intervalSeconds, timeoutSeconds, retries, id,
 	)
 
 	return err
@@ -152,9 +177,11 @@ func (s *Store) DeleteMonitor(id int) error {
 
 const monitorStatusSelect = `SELECT
 		m.id, m.name, m.url, m.interval_seconds,
+		m.timeout_seconds, m.retries,
 		COALESCE(c.status, 'unknown'),
 		COALESCE(c.response_time_ms, 0),
 		COALESCE(c.checked_at, ''),
+		COALESCE(c.error, ''),
 		COALESCE((
 			SELECT ROUND(100.0 * SUM(CASE WHEN status = 'up' THEN 1 ELSE 0 END) / COUNT(*), 1)
 			FROM monitor_checks
@@ -178,8 +205,9 @@ func scanMonitorStatus(row scanner) (MonitorStatus, error) {
 	var ms MonitorStatus
 	err := row.Scan(
 		&ms.ID, &ms.Name, &ms.URL, &ms.IntervalSeconds,
+		&ms.TimeoutSeconds, &ms.Retries,
 		&ms.Status, &ms.ResponseTimeMS,
-		&ms.CheckedAt, &ms.Uptime24h,
+		&ms.CheckedAt, &ms.Error, &ms.Uptime24h,
 	)
 	return ms, err
 }

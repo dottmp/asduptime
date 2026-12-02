@@ -68,6 +68,8 @@ type monitorForm struct {
 	Name            string
 	URL             string
 	IntervalSeconds int
+	TimeoutSeconds  int
+	Retries         int
 }
 
 // parseMonitorForm reads and validates the fields shared by add and edit.
@@ -95,7 +97,23 @@ func parseMonitorForm(r *http.Request) (monitorForm, string) {
 		return monitorForm{}, "pick a check interval"
 	}
 
-	return monitorForm{Name: name, URL: url, IntervalSeconds: interval}, ""
+	timeout, err := strconv.Atoi(r.FormValue("timeout_seconds"))
+	if err != nil || !db.ValidTimeout(timeout) {
+		return monitorForm{}, "pick a request timeout"
+	}
+
+	retries, err := strconv.Atoi(r.FormValue("retries"))
+	if err != nil || !db.ValidRetries(retries) {
+		return monitorForm{}, "pick a retry count"
+	}
+
+	return monitorForm{
+		Name:            name,
+		URL:             url,
+		IntervalSeconds: interval,
+		TimeoutSeconds:  timeout,
+		Retries:         retries,
+	}, ""
 }
 
 func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
@@ -111,7 +129,7 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, err := s.store.AddMonitor(form.Name, form.URL, form.IntervalSeconds)
+	id, err := s.store.AddMonitor(form.Name, form.URL, form.IntervalSeconds, form.TimeoutSeconds, form.Retries)
 	if err != nil {
 		log.Printf("add monitor %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -123,9 +141,11 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 		Name:            form.Name,
 		URL:             form.URL,
 		IntervalSeconds: form.IntervalSeconds,
+		TimeoutSeconds:  form.TimeoutSeconds,
+		Retries:         form.Retries,
 	}
 
-	go s.checkMonitor(m)
+	s.startCheck(m)
 
 	ms := db.MonitorStatus{
 		Monitor:   m,
@@ -164,7 +184,7 @@ func (s *Server) handleCloneMonitor(w http.ResponseWriter, r *http.Request) {
 
 	name := m.Name + " clone"
 
-	newID, err := s.store.AddMonitor(name, m.URL, m.IntervalSeconds)
+	newID, err := s.store.AddMonitor(name, m.URL, m.IntervalSeconds, m.TimeoutSeconds, m.Retries)
 	if err != nil {
 		log.Printf("clone monitor %d %v", id, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -176,9 +196,11 @@ func (s *Server) handleCloneMonitor(w http.ResponseWriter, r *http.Request) {
 		Name:            name,
 		URL:             m.URL,
 		IntervalSeconds: m.IntervalSeconds,
+		TimeoutSeconds:  m.TimeoutSeconds,
+		Retries:         m.Retries,
 	}
 
-	go s.checkMonitor(cloned)
+	s.startCheck(cloned)
 
 	ms := db.MonitorStatus{
 		Monitor:   cloned,
@@ -237,7 +259,7 @@ func (s *Server) handleUpdateMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := s.store.UpdateMonitor(id, form.Name, form.URL, form.IntervalSeconds); err != nil {
+	if err := s.store.UpdateMonitor(id, form.Name, form.URL, form.IntervalSeconds, form.TimeoutSeconds, form.Retries); err != nil {
 		log.Printf("update monitor %d %v", id, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return

@@ -71,7 +71,7 @@ templ MonitorRow(m db.MonitorStatus) {
 
 templ summaryCells(m db.MonitorStatus) {
 	<td class="monitors__name">{ m.Name }</td>
-	<td class={ statusClass(m.Status) }>
+	<td class={ statusClass(m.Status) } title={ m.Error }>
 		if m.Status == "unknown" {
 			@spinner()
 		} else {
@@ -86,11 +86,7 @@ templ summaryCells(m db.MonitorStatus) {
 		}
 		<span class="history" title={ checkedAtTitle(m.CheckedAt) }>
 			for _, s := range padHistory(m.Checks) {
-				if s == "unknown" {
-					<span class="history__char history__char--unknown">.</span>
-				} else {
-					<span class={ "history__char history__char--" + s }>#</span>
-				}
+				<span class={ "history__char history__char--" + s }>{ historyChar(s) }</span>
 			}
 		</span>
 	</td>

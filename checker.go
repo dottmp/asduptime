@@ -1,12 +1,17 @@
 package main
 
 import (
-	"fmt"
+	"context"
+	"errors"
 	"log"
+	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/dottmp/asduptime/db"
 )
+
+const retryDelay = time.Second
 
 func (s *Server) StartChecker() {
 	const (
@@ -34,7 +39,7 @@ func (s *Server) StartChecker() {
 			if !m.Due(now) {
 				continue
 			}
-			s.checkMonitor(m)
+			s.startCheck(m)
 		}
 
 		if time.Since(lastPrune) >= pruneEvery {
@@ -49,36 +54,89 @@ func (s *Server) StartChecker() {
 	}
 }
 
-func (s *Server) checkMonitor(m db.Monitor) {
-	start := time.Now()
-
-	status := "up"
-	var checkErr string
-
-	res, err := s.client.Get(m.URL)
-
-	if err != nil {
-		status = "down"
-		checkErr = err.Error()
-	} else {
-		defer func() { _ = res.Body.Close() }()
-
-		if res.StatusCode >= 400 {
-			status = "down"
-			checkErr = fmt.Sprintf("status %d", res.StatusCode)
-		}
-
+// startCheck runs a monitor check in the background.
+func (s *Server) startCheck(m db.Monitor) {
+	if _, busy := s.inFlight.LoadOrStore(m.ID, struct{}{}); busy {
+		return
 	}
 
-	elapsed := time.Since(start)
+	go func() {
+		defer s.inFlight.Delete(m.ID)
+		s.checkMonitor(m)
+	}()
+}
 
-	err = s.store.RecordCheck(db.MonitorCheck{
+func (s *Server) checkMonitor(m db.Monitor) {
+	timeout := time.Duration(m.TimeoutSeconds) * time.Second
+	if timeout <= 0 {
+		timeout = db.DefaultTimeout * time.Second
+	}
+
+	attempts := m.Retries + 1
+	if attempts < 1 {
+		attempts = 1
+	}
+
+	status, checkErr, responseTime := "down", "", int64(0)
+
+	for attempt := 0; attempt < attempts; attempt++ {
+		if attempt > 0 {
+			time.Sleep(retryDelay)
+		}
+
+		var retry bool
+		status, checkErr, responseTime, retry = s.checkOnce(m.URL, timeout)
+		if status == "up" || !retry {
+			break
+		}
+	}
+
+	err := s.store.RecordCheck(db.MonitorCheck{
 		MonitorID:      m.ID,
 		Status:         status,
-		ResponseTimeMS: elapsed.Milliseconds(),
+		ResponseTimeMS: responseTime,
 		Error:          checkErr,
 	})
 	if err != nil {
 		log.Printf("record check %d: %v", m.ID, err)
 	}
+}
+
+// checkOnce performs a single request and reports whether a failure is worth retrying.
+func (s *Server) checkOnce(rawURL string, timeout time.Duration) (status, errMsg string, ms int64, retry bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return "down", err.Error(), 0, false
+	}
+
+	start := time.Now()
+	res, err := s.client.Do(req)
+	ms = time.Since(start).Milliseconds()
+
+	if err != nil {
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			// drop the `Get "https://…":` prefix; the row already shows the URL
+			errMsg = urlErr.Err.Error()
+		} else {
+			errMsg = err.Error()
+		}
+
+		return "down", errMsg, ms, true
+	}
+
+	defer func() { _ = res.Body.Close() }()
+
+	if res.StatusCode >= 400 {
+		retry = res.StatusCode == http.StatusRequestTimeout ||
+			res.StatusCode == http.StatusTooManyRequests ||
+			res.StatusCode >= 500
+
+		return "down", res.Status, ms, retry
+	}
+
+	return "up", "", ms, false
 }

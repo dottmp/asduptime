@@ -52,25 +52,40 @@ type intervalOption struct {
 	Selected bool
 }
 
-// intervalOptions returns the allowed intervals, always including the current one
-func intervalOptions(current int) []intervalOption {
-	values := make([]int, 0, len(db.Intervals)+1)
-	values = append(values, db.Intervals...)
+// intOptions returns choices for a numeric setting, always including the current one.
+func intOptions(values []int, current int, label func(int) string) []intervalOption {
+	usable := make([]int, 0, len(values)+1)
+	usable = append(usable, values...)
 
-	if !slices.Contains(values, current) {
-		values = append(values, current)
+	if !slices.Contains(usable, current) {
+		usable = append(usable, current)
 	}
 
-	options := make([]intervalOption, 0, len(values))
-	for _, seconds := range values {
+	options := make([]intervalOption, 0, len(usable))
+	for _, value := range usable {
 		options = append(options, intervalOption{
-			Value:    strconv.Itoa(seconds),
-			Label:    intervalLabel(seconds),
-			Selected: seconds == current,
+			Value:    strconv.Itoa(value),
+			Label:    label(value),
+			Selected: value == current,
 		})
 	}
 
 	return options
+}
+
+// intervalOptions returns the allowed check intervals.
+func intervalOptions(current int) []intervalOption {
+	return intOptions(db.Intervals, current, intervalLabel)
+}
+
+// timeoutOptions returns the allowed request timeouts.
+func timeoutOptions(current int) []intervalOption {
+	return intOptions(db.Timeouts, current, intervalLabel)
+}
+
+// retryOptions returns the allowed retry counts.
+func retryOptions(current int) []intervalOption {
+	return intOptions(db.Retries, current, strconv.Itoa)
 }
 
 // intervalLabel formats seconds as 30s, 5m or 1h
@@ -117,6 +132,18 @@ func checkedAtTitle(raw string) string {
 	}
 
 	return "last checked " + checked.Local().Format("2006-01-02 15:04:05 MST")
+}
+
+// historyChar is the fixed-width glyph for a check status.
+func historyChar(status string) string {
+	switch status {
+	case "up":
+		return "#"
+	case "down":
+		return "#"
+	default:
+		return "."
+	}
 }
 
 // padHistory right-aligns checks into a fixed-width strip

@@ -39,12 +39,22 @@ func Migrate(db *sql.DB) error {
 	}
 
 	// columns added after the first schema
-	return addColumn(
-		db,
-		"monitors",
-		"interval_seconds",
-		`ALTER TABLE monitors ADD COLUMN interval_seconds INTEGER NOT NULL DEFAULT 30`,
-	)
+	columns := []struct {
+		name string
+		ddl  string
+	}{
+		{"interval_seconds", `ALTER TABLE monitors ADD COLUMN interval_seconds INTEGER NOT NULL DEFAULT 30`},
+		{"timeout_seconds", `ALTER TABLE monitors ADD COLUMN timeout_seconds INTEGER NOT NULL DEFAULT 5`},
+		{"retries", `ALTER TABLE monitors ADD COLUMN retries INTEGER NOT NULL DEFAULT 2`},
+	}
+
+	for _, c := range columns {
+		if err := addColumn(db, "monitors", c.name, c.ddl); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 // addColumn runs  only when the column is missing.
