@@ -1,4 +1,5 @@
 # Changelog
+## 0.1.1 (2026-12-02)
 ## 0.1.0 (2026-12-02)
 ### Bug Fixes
 - Add missing go:emebed and add comments
