@@ -1,6 +1,7 @@
-.PHONY: dev run build templ fmt vet test docker-build docker-up docker-down clean
+.PHONY: dev run build templ fmt vet test docker-build docker-up docker-down clean changelog release
 
 BINARY := asduptime
+VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
 # load local settings 
 -include .env
@@ -15,7 +16,7 @@ run:
 
 build:
 	go tool templ generate
-	CGO_ENABLED=1 go build -ldflags="-s -w" -o $(BINARY) .
+	CGO_ENABLED=1 go build -ldflags="-s -w -X main.version=$(VERSION)" -o $(BINARY) .
 
 templ:
 	go tool templ generate
@@ -29,6 +30,19 @@ vet:
 
 test:
 	go test ./...
+
+# preview the changelog for commits since the last tag
+changelog:
+	git cliff --unreleased
+
+
+release:
+	@test "$(origin VERSION)" = "command line" || (echo "usage: make release VERSION=0.2.0" && exit 1)
+	git cliff --unreleased --tag v$(VERSION) --prepend CHANGELOG.md
+	git add CHANGELOG.md
+	git commit -m "chore(release): v$(VERSION)"
+	git tag -a "v$(VERSION)" -m "v$(VERSION)"
+	@echo "next: git push --follow-tags"
 
 docker-build:
 	docker compose build

@@ -2,13 +2,15 @@ FROM golang:1.27.4 AS build
 
 WORKDIR /app
 
+ARG VERSION=dev
+
 COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
 
 RUN go tool templ generate
-RUN CGO_ENABLED=1 go build -ldflags="-s -w" -o asduptime .
+RUN CGO_ENABLED=1 go build -ldflags="-s -w -X main.version=${VERSION}" -o asduptime .
 
 FROM debian:bookworm-slim
 

@@ -3,9 +3,11 @@ package main
 import (
 	"embed"
 	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"runtime"
 	"time"
 
 	"github.com/dottmp/asduptime/components"
@@ -16,18 +18,26 @@ import (
 //go:embed static/*
 var static embed.FS
 
+var version = "dev"
+
 type Server struct {
 	store  *db.Store
 	client http.Client
 }
 
 func main() {
-	log.Printf("starting server...")
-
 	//─── configs ───────────────────────────────────────
 	port := flag.String("port", envOr("APP_PORT", "8080"), "port to listen on")
 	dbPath := flag.String("db", "data.db", "path to the sqlite db file")
+	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
+
+	if *showVersion {
+		fmt.Println(versionString())
+		return
+	}
+
+	log.Printf("starting server... %s", versionString())
 
 	addr := ":" + *port
 
@@ -81,10 +91,16 @@ func main() {
 	log.Fatal(http.ListenAndServe(addr, mux))
 }
 
+//─── utils ─────────────────────────────────────────
+
 func envOr(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
 	}
 
 	return fallback
+}
+
+func versionString() string {
+	return fmt.Sprintf("asduptime %s (%s %s/%s)", version, runtime.Version(), runtime.GOOS, runtime.GOARCH)
 }

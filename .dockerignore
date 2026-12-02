@@ -1,5 +1,9 @@
 data.db*
 data/
 tmp/
+.env
+.github/
+docs/
+*.md
 .git/
 asduptime

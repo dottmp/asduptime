@@ -34,6 +34,10 @@ go build -o asduptime
 ./asduptime
 ```
 
+## Releasing
+
+Maintainers only. Commit conventions and the release steps are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Project layout
 
 ```

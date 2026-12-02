@@ -1,9 +1,12 @@
 services:
   asduptime:
-    build: .
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-dev}
     image: asduptime:local
     ports:
-      - 8080:${APP_PORT:-8080}
+      - ${APP_PORT:-8080}:${APP_PORT:-8080}
     environment:
       APP_PORT: ${APP_PORT:-8080}
       SOURCE_REPO: ${SOURCE_REPO:-}

@@ -1,0 +1,26 @@
+# git-cliff: conventional commits -> CHANGELOG.md
+# docs: https://git-cliff.org/docs/configuration
+
+[changelog]
+header = "# Changelog\n"
+body = """
+## {{ version | default(value="unreleased") | trim_start_matches(pat="v") }} {% if timestamp %}({{ timestamp | date(format="%Y-%m-%d") }}){% endif %}\n{% for group, commits in commits | group_by(attribute="group") %}### {{ group }}\n{% for commit in commits %}- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }}\n{% endfor %}\n{% endfor %}"""
+trim = true
+footer = ""
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+split_commits = false
+protect_breaking_commits = true
+filter_commits = true
+tag_pattern = "v[0-9].*"
+sort_commits = "oldest"
+commit_parsers = [
+  { message = "^feat", group = "Features" },
+  { message = "^fix", group = "Bug Fixes" },
+  { message = "^perf", group = "Performance" },
+  { message = "^revert", group = "Revert" },
+  { message = "^chore\\(release\\)", skip = true },
+  { message = "^(chore|docs|style|refactor|test|build|ci)", skip = true },
+]
