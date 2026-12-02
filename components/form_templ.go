@@ -12,7 +12,7 @@ import templruntime "github.com/a-h/templ/runtime"
 import (
 	"fmt"
 
-	"github.com/dottmp/asd-uptime/db"
+	"github.com/dottmp/asduptime/db"
 )
 
 // ─── dialogs ───────────────────────────────────────

@@ -5,7 +5,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/dottmp/asd-uptime/db"
+	"github.com/dottmp/asduptime/db"
 )
 
 func (s *Server) StartChecker() {

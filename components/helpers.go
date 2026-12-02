@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dottmp/asd-uptime/db"
+	"github.com/dottmp/asduptime/db"
 )
 
-const originalRepo = "https://github.com/dottmp/asd-uptime"
+const originalRepo = "https://github.com/dottmp/asduptime"
 
 // FooterLinks holds the repositories shown in the footer.
 type FooterLinks struct {

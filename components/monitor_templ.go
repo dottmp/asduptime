@@ -9,7 +9,7 @@ package components
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "github.com/dottmp/asd-uptime/db"
+import "github.com/dottmp/asduptime/db"
 import "fmt"
 
 func MonitorPage(monitors []db.MonitorStatus) templ.Component {

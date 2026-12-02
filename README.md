@@ -1,4 +1,4 @@
-# asd-uptime
+# asduptime
 
 <img width="1338" height="554" alt="image" src="https://github.com/user-attachments/assets/2a96ea0c-6eb4-4f5a-b4d9-828d909ed233" />
 
@@ -24,14 +24,14 @@ The first run creates `data.db` in the project folder and adds two example monit
 | Env var       | Default | Meaning                                                    |
 | ------------- | ------- | ---------------------------------------------------------- |
 | `APP_PORT`    | `8080`  | port to listen on                                          |
-| `SOURCE_REPO` | -       | your fork's url, e.g. `https://github.com/you/asd-uptime`. |
+| `SOURCE_REPO` | -       | your fork's url, e.g. `https://github.com/you/asduptime`. |
 
 ## Build a binary
 
 ```bash
 go tool templ generate
-go build -o asd-uptime
-./asd-uptime
+go build -o asduptime
+./asduptime
 ```
 
 ## Project layout

@@ -1,4 +1,4 @@
-module github.com/dottmp/asd-uptime
+module github.com/dottmp/asduptime
 
 go 1.27.4
 

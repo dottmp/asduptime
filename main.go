@@ -8,8 +8,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/dottmp/asd-uptime/components"
-	"github.com/dottmp/asd-uptime/db"
+	"github.com/dottmp/asduptime/components"
+	"github.com/dottmp/asduptime/db"
 	_ "github.com/mattn/go-sqlite3"
 )
 

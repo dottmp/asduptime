@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dottmp/asd-uptime/components"
-	"github.com/dottmp/asd-uptime/db"
+	"github.com/dottmp/asduptime/components"
+	"github.com/dottmp/asduptime/db"
 )
 
 // ─── handlePage ────────────────────────────────────
