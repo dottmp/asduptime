@@ -189,7 +189,7 @@ button:hover {
 }
 
 .history__char--up {
-  color: var(--success);
+  color: var(--foreground);
 }
 
 .history__char--down {
