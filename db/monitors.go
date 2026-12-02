@@ -7,9 +7,33 @@ import (
 )
 
 type Monitor struct {
-	ID   int
-	Name string
-	URL  string
+	ID              int
+	Name            string
+	URL             string
+	IntervalSeconds int
+	LastCheckedAt   string
+}
+
+// Intervals are the check frequencies a monitor can be set to, in seconds.
+var Intervals = []int{10, 30, 60, 300, 900, 3600}
+
+const DefaultInterval = 30
+
+func ValidInterval(seconds int) bool {
+	return slices.Contains(Intervals, seconds)
+}
+
+func (m Monitor) Due(now time.Time) bool {
+	if m.LastCheckedAt == "" {
+		return true
+	}
+
+	last, err := time.Parse("2006-01-02 15:04:05", m.LastCheckedAt)
+	if err != nil {
+		return true
+	}
+
+	return now.Sub(last) >= time.Duration(m.IntervalSeconds)*time.Second
 }
 
 type MonitorStatus struct {
@@ -36,7 +60,14 @@ type MonitorCheck struct {
 func (s *Store) ListMonitors() ([]Monitor, error) {
 	var monitors []Monitor
 
-	rows, err := s.conn.Query("SELECT id, name, url FROM monitors")
+	rows, err := s.conn.Query(`SELECT m.id, m.name, m.url, m.interval_seconds,
+			COALESCE((
+				SELECT checked_at FROM monitor_checks
+				WHERE monitor_id = m.id
+				ORDER BY id DESC
+				LIMIT 1
+			), '')
+		FROM monitors m`)
 	if err != nil {
 		return nil, err
 	}
@@ -44,14 +75,13 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 	defer func() { _ = rows.Close() }()
 
 	for rows.Next() {
-		var id int
-		var name, url string
+		var m Monitor
 
-		if err := rows.Scan(&id, &name, &url); err != nil {
+		if err := rows.Scan(&m.ID, &m.Name, &m.URL, &m.IntervalSeconds, &m.LastCheckedAt); err != nil {
 			return nil, err
 		}
 
-		monitors = append(monitors, Monitor{ID: id, Name: name, URL: url})
+		monitors = append(monitors, m)
 	}
 
 	if err := rows.Err(); err != nil {
@@ -62,8 +92,11 @@ func (s *Store) ListMonitors() ([]Monitor, error) {
 }
 
 // AddMonitor adds a new monitor
-func (s *Store) AddMonitor(name string, url string) (int, error) {
-	res, err := s.conn.Exec(`INSERT INTO monitors (name, url) VALUES (?, ?)`, name, url)
+func (s *Store) AddMonitor(name string, url string, intervalSeconds int) (int, error) {
+	res, err := s.conn.Exec(
+		`INSERT INTO monitors (name, url, interval_seconds) VALUES (?, ?, ?)`,
+		name, url, intervalSeconds,
+	)
 	if err != nil {
 		return 0, err
 	}
@@ -74,6 +107,28 @@ func (s *Store) AddMonitor(name string, url string) (int, error) {
 	}
 
 	return int(id), nil
+}
+
+// GetMonitor returns monitor by id
+func (s *Store) GetMonitor(id int) (Monitor, error) {
+	var m Monitor
+
+	err := s.conn.QueryRow(
+		`SELECT id, name, url, interval_seconds FROM monitors WHERE id = ?`,
+		id,
+	).Scan(&m.ID, &m.Name, &m.URL, &m.IntervalSeconds)
+
+	return m, err
+}
+
+// UpdateMonitor changes a monitors name, url and check interval
+func (s *Store) UpdateMonitor(id int, name string, url string, intervalSeconds int) error {
+	_, err := s.conn.Exec(
+		`UPDATE monitors SET name = ?, url = ?, interval_seconds = ? WHERE id = ?`,
+		name, url, intervalSeconds, id,
+	)
+
+	return err
 }
 
 // DeleteMonitor removes a monitor and all of its checks
@@ -96,7 +151,7 @@ func (s *Store) DeleteMonitor(id int) error {
 }
 
 const monitorStatusSelect = `SELECT
-		m.id, m.name, m.url,
+		m.id, m.name, m.url, m.interval_seconds,
 		COALESCE(c.status, 'unknown'),
 		COALESCE(c.response_time_ms, 0),
 		COALESCE(c.checked_at, ''),
@@ -122,7 +177,7 @@ type scanner interface {
 func scanMonitorStatus(row scanner) (MonitorStatus, error) {
 	var ms MonitorStatus
 	err := row.Scan(
-		&ms.ID, &ms.Name, &ms.URL,
+		&ms.ID, &ms.Name, &ms.URL, &ms.IntervalSeconds,
 		&ms.Status, &ms.ResponseTimeMS,
 		&ms.CheckedAt, &ms.Uptime24h,
 	)
@@ -152,7 +207,7 @@ func (s *Store) ListMonitorsWithStatus() ([]MonitorStatus, error) {
 		return nil, err
 	}
 
-	checks, err := s.RecentChecks(40, len(statuses))
+	checks, err := s.RecentChecks(40)
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +229,7 @@ func (s *Store) GetMonitorStatus(id int) (MonitorStatus, error) {
 		return MonitorStatus{}, err
 	}
 
-	checks, err := s.RecentChecks(40, 1)
+	checks, err := s.RecentChecks(40)
 	if err != nil {
 		return MonitorStatus{}, err
 	}
@@ -212,12 +267,16 @@ func (s *Store) PruneOldChecks(days int) (int64, error) {
 }
 
 // RecentChecks returns the most recent statuses per monitor, newest first.
-func (s *Store) RecentChecks(perMonitor int, monitorCount int) (map[int][]string, error) {
+func (s *Store) RecentChecks(perMonitor int) (map[int][]string, error) {
 	checks := make(map[int][]string)
 
 	rows, err := s.conn.Query(
-		`SELECT monitor_id, status FROM monitor_checks ORDER BY id DESC LIMIT ?`,
-		perMonitor*monitorCount,
+		`SELECT monitor_id, status FROM (
+			SELECT monitor_id, status,
+				ROW_NUMBER() OVER (PARTITION BY monitor_id ORDER BY id DESC) AS rn
+			FROM monitor_checks
+		) WHERE rn <= ?`,
+		perMonitor,
 	)
 	if err != nil {
 		return nil, err

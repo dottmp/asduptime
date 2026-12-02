@@ -9,15 +9,24 @@
   background-color: var(--foreground);
   color: var(--background);
 }
-
+html,
 body {
   margin: 0;
+  padding: 0;
+}
+
+body {
   padding: 1.5rem;
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.5;
+  min-height: 100svh;
+
+  display: flex;
+  align-items: center;
+  flex-direction: column;
 }
 
 main {
@@ -30,10 +39,28 @@ h1 {
   margin: 0 0 1rem;
 }
 
+h2 {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+p {
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+}
+
 nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+footer {
+  margin-top: auto;
+  width: 100%;
+  padding: 1rem;
+  text-align: center;
 }
 
 /* ─── table ────────────────────────────────────────── */
@@ -98,10 +125,22 @@ a:hover {
   color: var(--muted);
 }
 
-.error {
+.error-field {
   color: var(--error);
   margin: 0.5rem 0 0;
   font-size: 13px;
+}
+
+.error {
+  color: var(--error);
+}
+
+.error-btn {
+  color: var(--error);
+}
+
+.error-btn:hover {
+  color: var(--error);
 }
 
 .dots {
@@ -162,6 +201,26 @@ dialog form {
   align-items: stretch;
 }
 
+dialog header {
+  margin-bottom: 8px;
+}
+
+dialog h2 {
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0;
+}
+
+dialog .desc {
+  margin: 0.25rem 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+dialog .dialog-actions {
+  margin-top: 1rem;
+}
+
 .dialog-actions {
   display: flex;
   gap: 1rem;
@@ -207,6 +266,28 @@ button {
 button:hover {
   color: var(--foreground);
   text-decoration: underline;
+}
+
+label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--muted);
+}
+
+select {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--foreground);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.05rem 0.3rem;
+  flex: 1;
+  cursor: pointer;
+}
+
+select:focus {
+  border-color: var(--foreground);
 }
 
 /* ─── small screens ────────────────────────────────── */

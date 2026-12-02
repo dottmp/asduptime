@@ -10,16 +10,18 @@ import (
 
 func (s *Server) StartChecker() {
 	const (
-		checkInterval = 30 * time.Second
-		pruneEvery    = 120 // ticks; about once an hour
+		// base tick: how often we look for monitors that are due
+		tick          = 5 * time.Second
+		pruneEvery    = time.Hour
 		retentionDays = 7
 	)
 
-	ticker := time.NewTicker(checkInterval)
+	ticker := time.NewTicker(tick)
 	defer ticker.Stop()
 
+	lastPrune := time.Now()
+
 	// loop once per tick
-	ticks := 0
 	for range ticker.C {
 		monitors, err := s.store.ListMonitors()
 		if err != nil {
@@ -27,18 +29,23 @@ func (s *Server) StartChecker() {
 			continue
 		}
 
+		now := time.Now()
 		for _, m := range monitors {
+			if !m.Due(now) {
+				continue
+			}
 			s.checkMonitor(m)
 		}
 
-		if ticks%pruneEvery == 0 {
+		if time.Since(lastPrune) >= pruneEvery {
+			lastPrune = time.Now()
+
 			if n, err := s.store.PruneOldChecks(retentionDays); err != nil {
 				log.Printf("prune: %v", err)
 			} else if n > 0 {
 				log.Printf("pruned %d old checks", n)
 			}
 		}
-		ticks++
 	}
 }
 

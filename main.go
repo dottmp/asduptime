@@ -58,6 +58,11 @@ func main() {
 
 	mux.HandleFunc("DELETE /monitors/{id}", srv.handleDeleteMonitor)
 
+	mux.HandleFunc("PUT /monitors/{id}", srv.handleUpdateMonitor)
+
+	mux.HandleFunc("GET /monitors/{id}/edit", srv.handleEditMonitorForm)
+	mux.HandleFunc("GET /monitors/{id}/delete", srv.handleDeleteDialog)
+
 	mux.HandleFunc("GET /monitors/{id}/row", srv.handleMonitorRow)
 
 	//─── after ─────────────────────────────────────────

@@ -32,7 +32,7 @@ go build -o asd-uptime
 ```
 main.go                  start the server, wire everything
 handlers.go              HTTP handlers
-checker.go               background checker (every 30s)
+checker.go               background checker (per-monitor intervals)
 db/                      database code (connect, schema, queries, seed)
 components/              HTML components (templ)
 static/                  css and htmx

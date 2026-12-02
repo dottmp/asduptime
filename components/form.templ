@@ -1,16 +1,32 @@
 package components
 
+import (
+	"fmt"
+
+	"github.com/dottmp/asd-uptime/db"
+)
+
+// ─── dialogs ───────────────────────────────────────
+templ dialogHeader(title string, description string) {
+	<header>
+		<h2>{ title }</h2>
+		if description != "" {
+			<p class="desc">{ description }</p>
+		}
+	</header>
+}
+
 templ MonitorForm() {
 	<dialog id="add-dialog">
+		@dialogHeader("add monitor", "")
 		<form
 			hx-post="/monitors"
 			hx-target="#monitors tbody"
 			hx-swap="beforeend"
 			hx-on::after-request="if (event.detail.xhr.status === 200) { this.reset(); this.closest('dialog').close() }"
 		>
-			<input name="name" placeholder="name" required/>
-			<input name="url" type="url" placeholder="https://..." required/>
-			<p id="form-error" class="error" role="alert"></p>
+			@monitorFields(db.Monitor{IntervalSeconds: db.DefaultInterval})
+			@FieldError("add-error", "")
 			<div class="dialog-actions">
 				<button type="button" onclick="this.closest('dialog').close()">cancel</button>
 				<button type="submit">add</button>
@@ -19,6 +35,58 @@ templ MonitorForm() {
 	</dialog>
 }
 
-templ FormError(msg string) {
-	<p id="form-error" class="error" role="alert" hx-swap-oob="true">{ msg }</p>
+templ EditDialog(m db.Monitor) {
+	<dialog id="edit-dialog">
+		@dialogHeader("edit monitor", "")
+		<form
+			hx-put={ fmt.Sprintf("/monitors/%d", m.ID) }
+			hx-target={ fmt.Sprintf("#monitor-%d", m.ID) }
+			hx-swap="outerHTML"
+			hx-on::after-request="if (event.detail.xhr.status === 200) this.closest('dialog').close()"
+		>
+			@monitorFields(m)
+			@FieldError("edit-error", "")
+			<div class="dialog-actions">
+				<button type="button" onclick="this.closest('dialog').close()">cancel</button>
+				<button type="submit">save</button>
+			</div>
+		</form>
+	</dialog>
+}
+
+templ DeleteDialog(m db.Monitor) {
+	<dialog id="delete-dialog">
+		@dialogHeader("delete monitor", "removes "+m.Name+" and its history. can't be undone.")
+		<div class="dialog-actions">
+			<button type="button" onclick="this.closest('dialog').close()">cancel</button>
+			<button
+				type="button"
+				class="error-btn"
+				hx-delete={ fmt.Sprintf("/monitors/%d", m.ID) }
+				hx-target={ fmt.Sprintf("#monitor-%d", m.ID) }
+				hx-swap="delete"
+				hx-on::after-request="if (event.detail.xhr.status === 200) this.closest('dialog').close()"
+			>
+				delete
+			</button>
+		</div>
+	</dialog>
+}
+
+// ─── fields ────────────────────────────────────────
+templ monitorFields(m db.Monitor) {
+	<input name="name" placeholder="name" value={ m.Name } required/>
+	<input name="url" type="url" placeholder="https://..." value={ m.URL } required/>
+	<label>
+		every
+		<select name="interval_seconds">
+			for _, o := range intervalOptions(m.IntervalSeconds) {
+				<option value={ o.Value } selected?={ o.Selected }>{ o.Label }</option>
+			}
+		</select>
+	</label>
+}
+
+templ FieldError(id string, msg string) {
+	<p id={ id } class="error-field" role="alert" hx-swap-oob="true">{ msg }</p>
 }

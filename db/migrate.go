@@ -2,6 +2,7 @@ package db
 
 import (
 	"database/sql"
+	"errors"
 )
 
 var migrations = []string{
@@ -34,5 +35,32 @@ func Migrate(db *sql.DB) error {
 		}
 	}
 
-	return nil
+	// columns added after the first schema
+	return addColumn(
+		db,
+		"monitors",
+		"interval_seconds",
+		`ALTER TABLE monitors ADD COLUMN interval_seconds INTEGER NOT NULL DEFAULT 30`,
+	)
+}
+
+// addColumn runs  only when the column is missing.
+func addColumn(db *sql.DB, table, column, ddl string) error {
+	var name string
+
+	err := db.QueryRow(
+		`SELECT name FROM pragma_table_info(?) WHERE name = ?`,
+		table, column,
+	).Scan(&name)
+	if err == nil {
+		return nil
+	}
+
+	if !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+
+	_, err = db.Exec(ddl)
+
+	return err
 }

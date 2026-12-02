@@ -49,15 +49,48 @@ func (s *Server) handleMonitorRow(w http.ResponseWriter, r *http.Request) {
 
 // ─── monitors ──────────────────────────────────────
 
-func (s *Server) renderFormError(w http.ResponseWriter, r *http.Request, msg string) {
+func (s *Server) renderFormError(w http.ResponseWriter, r *http.Request, fieldID string, msg string) {
 	w.WriteHeader(http.StatusUnprocessableEntity)
 
-	if err := components.FormError(msg).Render(r.Context(), w); err != nil {
+	if err := components.FieldError(fieldID, msg).Render(r.Context(), w); err != nil {
 		log.Printf("render form error: %v", err)
 	}
 }
 
-// Add
+type monitorForm struct {
+	Name            string
+	URL             string
+	IntervalSeconds int
+}
+
+// parseMonitorForm reads and validates the fields shared by add and edit.
+
+func parseMonitorForm(r *http.Request) (monitorForm, string) {
+	name := strings.TrimSpace(r.FormValue("name"))
+	url := strings.TrimSpace(r.FormValue("url"))
+
+	if name == "" {
+		return monitorForm{}, "name is required"
+	}
+
+	if url == "" {
+		return monitorForm{}, "url is required"
+	}
+
+	parsed, err := neturl.Parse(url)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		log.Printf("validate form invalid url %q", url)
+		return monitorForm{}, "url must start with http:// or https://"
+	}
+
+	interval, err := strconv.Atoi(r.FormValue("interval_seconds"))
+	if err != nil || !db.ValidInterval(interval) {
+		return monitorForm{}, "pick a check interval"
+	}
+
+	return monitorForm{Name: name, URL: url, IntervalSeconds: interval}, ""
+}
+
 func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
 		log.Printf("parse form %v", err)
@@ -65,34 +98,25 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	name := strings.TrimSpace(r.FormValue("name"))
-	url := strings.TrimSpace(r.FormValue("url"))
-
-	if name == "" {
-		s.renderFormError(w, r, "name is required")
+	form, errMsg := parseMonitorForm(r)
+	if errMsg != "" {
+		s.renderFormError(w, r, "add-error", errMsg)
 		return
 	}
 
-	if url == "" {
-		s.renderFormError(w, r, "url is required")
-		return
-	}
-
-	parsed, err := neturl.Parse(url)
-	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
-		log.Printf("validate form invalid url %q", url)
-		s.renderFormError(w, r, "url must start with http:// or https://")
-		return
-	}
-
-	id, err := s.store.AddMonitor(name, url)
+	id, err := s.store.AddMonitor(form.Name, form.URL, form.IntervalSeconds)
 	if err != nil {
 		log.Printf("add monitor %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
 
-	m := db.Monitor{ID: id, Name: name, URL: url}
+	m := db.Monitor{
+		ID:              id,
+		Name:            form.Name,
+		URL:             form.URL,
+		IntervalSeconds: form.IntervalSeconds,
+	}
 
 	go s.checkMonitor(m)
 
@@ -103,11 +127,92 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// clear any previous error, then append the new row
-	if err := components.FormError("").Render(r.Context(), w); err != nil {
+	if err := components.FieldError("add-error", "").Render(r.Context(), w); err != nil {
 		log.Printf("render form error: %v", err)
 	}
 	if err := components.MonitorRow(ms).Render(r.Context(), w); err != nil {
 		log.Printf("render page: %v", err)
+	}
+}
+
+// Edit form
+func (s *Server) handleEditMonitorForm(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		log.Printf("bad id %v", err)
+		http.Error(w, "bad id", http.StatusBadRequest)
+		return
+	}
+
+	m, err := s.store.GetMonitor(id)
+	if err != nil {
+		log.Printf("get monitor %d %v", id, err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := components.EditDialog(m).Render(r.Context(), w); err != nil {
+		log.Printf("render edit dialog: %v", err)
+	}
+}
+
+// Update
+func (s *Server) handleUpdateMonitor(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		log.Printf("bad id %v", err)
+		http.Error(w, "bad id", http.StatusBadRequest)
+		return
+	}
+
+	if err := r.ParseForm(); err != nil {
+		log.Printf("parse form %v", err)
+		http.Error(w, "error parsing form", http.StatusBadRequest)
+		return
+	}
+
+	form, errMsg := parseMonitorForm(r)
+	if errMsg != "" {
+		s.renderFormError(w, r, "edit-error", errMsg)
+		return
+	}
+
+	if err := s.store.UpdateMonitor(id, form.Name, form.URL, form.IntervalSeconds); err != nil {
+		log.Printf("update monitor %d %v", id, err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	ms, err := s.store.GetMonitorStatus(id)
+	if err != nil {
+		log.Printf("get monitor status %d %v", id, err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := components.MonitorRow(ms).Render(r.Context(), w); err != nil {
+		log.Printf("render page: %v", err)
+	}
+}
+
+// Delete dialog
+func (s *Server) handleDeleteDialog(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		log.Printf("bad id %v", err)
+		http.Error(w, "bad id", http.StatusBadRequest)
+		return
+	}
+
+	m, err := s.store.GetMonitor(id)
+	if err != nil {
+		log.Printf("get monitor %d %v", id, err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := components.DeleteDialog(m).Render(r.Context(), w); err != nil {
+		log.Printf("render delete dialog: %v", err)
 	}
 }
 

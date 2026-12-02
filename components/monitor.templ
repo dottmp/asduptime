@@ -10,6 +10,10 @@ templ MonitorPage(monitors []db.MonitorStatus) {
 			<button onclick="document.getElementById('add-dialog').showModal()">add monitor</button>
 		</nav>
 		@MonitorForm()
+		<div
+			id="dialogs"
+			hx-on::after-swap="const d = this.querySelector('dialog'); if (d) d.showModal()"
+		></div>
 		@Monitors(monitors)
 	</main>
 }
@@ -28,6 +32,7 @@ templ Monitors(monitors []db.MonitorStatus) {
 				<th>status</th>
 				<th>ms</th>
 				<th>uptime</th>
+				<th>every</th>
 				<th></th>
 				<th>checked</th>
 				<th></th>
@@ -44,6 +49,7 @@ templ Monitors(monitors []db.MonitorStatus) {
 templ MonitorRow(m db.MonitorStatus) {
 	if m.Status == "unknown" {
 		<tr
+			id={ fmt.Sprintf("monitor-%d", m.ID) }
 			hx-get={ fmt.Sprintf("/monitors/%d/row", m.ID) }
 			hx-trigger="load delay:2s"
 			hx-swap="outerHTML"
@@ -51,7 +57,7 @@ templ MonitorRow(m db.MonitorStatus) {
 			@rowCells(m)
 		</tr>
 	} else {
-		<tr>
+		<tr id={ fmt.Sprintf("monitor-%d", m.ID) }>
 			@rowCells(m)
 		</tr>
 	}
@@ -69,6 +75,7 @@ templ rowCells(m db.MonitorStatus) {
 			{ fmt.Sprintf("%.1f%%", m.Uptime24h) }
 		}
 	</td>
+	<td class="dim">{ intervalLabel(m.IntervalSeconds) }</td>
 	<td class="dots">
 		for _, s := range padHistory(m.Checks) {
 			if s == "unknown" {
@@ -81,10 +88,16 @@ templ rowCells(m db.MonitorStatus) {
 	<td class="dim">{ m.CheckedAt }</td>
 	<td>
 		<button
-			hx-delete={ fmt.Sprintf("/monitors/%d", m.ID) }
-			hx-target="closest tr"
-			hx-swap="delete"
-			hx-confirm="Delete monitor?"
+			hx-get={ fmt.Sprintf("/monitors/%d/edit", m.ID) }
+			hx-target="#dialogs"
+			hx-swap="innerHTML"
+		>
+			edit
+		</button>
+		<button
+			hx-get={ fmt.Sprintf("/monitors/%d/delete", m.ID) }
+			hx-target="#dialogs"
+			hx-swap="innerHTML"
 		>
 			delete
 		</button>
