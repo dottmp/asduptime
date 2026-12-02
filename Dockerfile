@@ -23,12 +23,10 @@ WORKDIR /app
 
 COPY --from=build /app/asduptime /app/asduptime
 
-ENV DB_PATH=/data/data.db
-
 VOLUME ["/data"]
 
 USER app
 
 EXPOSE 8080
 
-ENTRYPOINT ["/app/asduptime"]
+ENTRYPOINT ["/app/asduptime", "-db", "/data/data.db"]
