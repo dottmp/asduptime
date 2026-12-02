@@ -1,6 +1,8 @@
 package main
 
 import (
+	"database/sql"
+	"errors"
 	"log"
 	"net/http"
 	neturl "net/url"
@@ -36,6 +38,11 @@ func (s *Server) handleMonitorRow(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ms, err := s.store.GetMonitorStatus(id)
+	if errors.Is(err, sql.ErrNoRows) {
+		// the monitor was deleted while a page still had it on screen
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
 	if err != nil {
 		log.Printf("get monitor status %v %v", id, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -145,6 +152,10 @@ func (s *Server) handleEditMonitorForm(w http.ResponseWriter, r *http.Request) {
 	}
 
 	m, err := s.store.GetMonitor(id)
+	if errors.Is(err, sql.ErrNoRows) {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
 	if err != nil {
 		log.Printf("get monitor %d %v", id, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -205,6 +216,10 @@ func (s *Server) handleDeleteDialog(w http.ResponseWriter, r *http.Request) {
 	}
 
 	m, err := s.store.GetMonitor(id)
+	if errors.Is(err, sql.ErrNoRows) {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
 	if err != nil {
 		log.Printf("get monitor %d %v", id, err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
