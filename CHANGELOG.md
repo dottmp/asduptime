@@ -1,4 +1,8 @@
 # Changelog
+## 0.3.0 (2026-12-02)
+### Features
+- Add retry and timeout functionality ([09c241a](https://github.com/dottmp/asduptime/commit/09c241a1d753748229c6fa933035b461d9968c66))
+
 ## 0.2.0 (2026-12-02)
 ### Features
 - Add collapsable table rows ([8887e95](https://github.com/dottmp/asduptime/commit/8887e953ebe7e7d6dcdfa4b0dbd6c07ee2dcca07))
