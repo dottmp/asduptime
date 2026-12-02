@@ -1,4 +1,4 @@
-.PHONY: dev run build templ fmt vet test docker-build docker-up docker-down clean changelog release
+.PHONY: dev run seed build templ fmt vet test docker-build docker-up docker-down clean changelog release
 
 BINARY := asduptime
 VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
@@ -13,6 +13,9 @@ dev:
 
 run:
 	go run .
+
+seed:
+	go run . -seed
 
 build:
 	go tool templ generate

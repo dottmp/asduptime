@@ -49,6 +49,8 @@ get started by running:
 make dev # Open http://127.0.0.1:7331
 ```
 
+`make seed` adds two example monitors to the local database.
+
 ## Configuration
 
 | Env var       | Default | Meaning                                                   |

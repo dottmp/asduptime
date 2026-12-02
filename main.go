@@ -29,6 +29,7 @@ func main() {
 	//─── configs ───────────────────────────────────────
 	port := flag.String("port", envOr("APP_PORT", "8080"), "port to listen on")
 	dbPath := flag.String("db", "data.db", "path to the sqlite db file")
+	seed := flag.Bool("seed", false, "add example monitors and exit")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 
@@ -47,10 +48,21 @@ func main() {
 	}
 	log.Printf("db connected ✅")
 
-	if err := db.Seed(conn); err != nil {
-		log.Fatal(err)
+	// seeding is opt-in so a fresh install starts empty
+	if *seed {
+		added, err := db.Seed(conn)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		if added == 0 {
+			log.Printf("monitors already exist, nothing to seed")
+		} else {
+			log.Printf("added %d example monitors 🌱", added)
+		}
+
+		return
 	}
-	log.Printf("db seeded 🌱")
 
 	//─── server ────────────────────────────────────────
 	footer, ok := components.FooterLinksFor(os.Getenv("SOURCE_REPO"))

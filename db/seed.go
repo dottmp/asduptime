@@ -9,23 +9,31 @@ var seedMonitors = []Monitor{
 	{Name: "localhost", URL: "http://localhost:8080"},
 }
 
-func Seed(db *sql.DB) error {
+// Seed inserts the example monitors when the table is empty.
+// It returns how many monitors it added.
+func Seed(db *sql.DB) (int, error) {
 	var count int
 
 	if err := db.QueryRow(`SELECT COUNT(*) FROM monitors`).Scan(&count); err != nil {
-		return err
+		return 0, err
 	}
 
 	if count > 0 {
-		return nil
+		return 0, nil
 	}
 
+	added := 0
+
 	for _, seed := range seedMonitors {
-		_, err := db.Exec(`INSERT OR IGNORE INTO monitors (name, url) VALUES (?, ?)`, seed.Name, seed.URL)
+		res, err := db.Exec(`INSERT OR IGNORE INTO monitors (name, url) VALUES (?, ?)`, seed.Name, seed.URL)
 		if err != nil {
-			return err
+			return added, err
+		}
+
+		if n, err := res.RowsAffected(); err == nil {
+			added += int(n)
 		}
 	}
 
-	return nil
+	return added, nil
 }
