@@ -15,7 +15,7 @@ import (
 
 // ─── handlePage ────────────────────────────────────
 func (s *Server) handlePage(w http.ResponseWriter, r *http.Request, footer components.FooterLinks) {
-	w.Header().Set("Content-Type", "text/html")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 
 	monitors, err := s.store.ListMonitorsWithStatus()
 	if err != nil {
