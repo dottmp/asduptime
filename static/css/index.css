@@ -25,7 +25,7 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   min-height: 100svh;
   min-width: 100vw;
@@ -41,13 +41,13 @@ main {
 }
 
 h1 {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   margin: 0 0 1rem;
 }
 
 h2 {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -70,7 +70,7 @@ button {
   all: unset;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -79,13 +79,9 @@ button:hover {
   text-decoration: underline;
 }
 
-/* || Utilities */
-
 .text-muted {
   color: var(--muted);
 }
-
-/* || Footer */
 
 .footer {
   color: var(--muted);
@@ -110,15 +106,11 @@ button:hover {
   color: var(--foreground);
 }
 
-/* || Page nav */
-
 .page-nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-
-/* || Monitors table */
 
 .monitors {
   width: 100%;
@@ -208,8 +200,6 @@ button:hover {
   color: var(--border);
 }
 
-/* || Dialog */
-
 .dialog {
   width: min(28rem, 90vw);
   padding: 1.25rem;
@@ -227,14 +217,14 @@ button:hover {
 }
 
 .dialog__title {
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 500;
   margin: 0;
 }
 
 .dialog__desc {
   margin: 0.25rem 0 0;
-  font-size: 13px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -244,8 +234,6 @@ button:hover {
   justify-content: flex-end;
   margin-top: 1rem;
 }
-
-/* || Form */
 
 .form {
   display: flex;
@@ -267,7 +255,7 @@ button:hover {
 .form input {
   all: unset;
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--foreground);
   border-bottom: 1px solid var(--border);
   padding: 0.1rem 0;
@@ -292,7 +280,7 @@ button:hover {
 
 .form select {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--foreground);
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -316,15 +304,14 @@ button:hover {
 .form-error {
   color: var(--error);
   margin: 0.5rem 0 0;
-  font-size: 13px;
 }
 
-/* || Small screens */
+/*─── sm screens ────────────────────────────────────*/
 
 @media (max-width: 640px) {
   body {
     padding: 1rem;
-    font-size: 13px;
+    font-size: 0.75rem;
   }
 
   .monitors thead {
