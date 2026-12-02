@@ -2,6 +2,10 @@
 
 BINARY := asduptime
 
+# load local settings 
+-include .env
+export
+
 # live reload (templ proxy on :7331 -> app on :8080)
 dev:
 	go tool templ generate --watch --proxy="http://localhost:8080" --cmd="go run ."
