@@ -7,20 +7,46 @@ Very simple uptime tool written in go. Using it to check the uptime of my sites 
 > [!WARNING]
 > This is my personal project. It may change completely, or break, at any time. Use it at your own risk.
 
-## Requirements
+## Self-host with Docker Compose
+
+`compose.yaml`:
+
+```yaml
+services:
+  asduptime:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      APP_PORT: "8080"
+    volumes:
+      - asduptime-data:/data
+    restart: unless-stopped
+
+volumes:
+  asduptime-data:
+```
+
+Run it:
+
+```bash
+docker compose up -d --build
+```
+
+Open <http://localhost:8080>. The database is kept in the `asduptime-data` volume.
+
+## Local dev
+
+**Requirements**:
 
 - Go 1.24 or newer
 - A C compiler (gcc), because the sqlite driver uses cgo
 
-## Run it locally
+get started by running:
 
 ```bash
-make dev
+make dev # Open http://127.0.0.1:7331
 ```
-
-Open <http://127.0.0.1:7331>
-
-The first run creates `data.db` in the project folder and adds two example monitors.
 
 ## Configuration
 
@@ -35,17 +61,6 @@ The first run creates `data.db` in the project folder and adds two example monit
 go tool templ generate
 go build -o asduptime
 ./asduptime
-```
-
-## Project layout
-
-```
-main.go                  start the server, wire everything
-handlers.go              HTTP handlers
-checker.go               background checker (per-monitor intervals)
-db/                      database code (connect, schema, queries, seed)
-components/              HTML components (templ)
-static/                  css and htmx
 ```
 
 ## Built with
