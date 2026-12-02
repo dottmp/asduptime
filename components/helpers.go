@@ -2,12 +2,49 @@ package components
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/dottmp/asd-uptime/db"
 )
+
+const originalRepo = "https://github.com/dottmp/asd-uptime"
+
+// FooterLinks holds the repositories shown in the footer.
+type FooterLinks struct {
+	Original string
+	Modified string
+}
+
+// FooterLinksFor builds the footer links from SOURCE_REPO.
+func FooterLinksFor(raw string) (links FooterLinks, ok bool) {
+	links.Original = originalRepo
+
+	repo := strings.TrimRight(strings.TrimSpace(raw), "/")
+	if repo == "" {
+		return links, true
+	}
+
+	parsed, err := url.Parse(repo)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		return links, false
+	}
+
+	links.Modified = repo
+
+	return links, true
+}
+
+func (l FooterLinks) Repo() string {
+	if l.Modified != "" {
+		return l.Modified
+	}
+
+	return l.Original
+}
 
 type intervalOption struct {
 	Value    string
