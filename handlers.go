@@ -142,6 +142,55 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// Clone copies a monitor's settings into a new monitor without its history.
+func (s *Server) handleCloneMonitor(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		log.Printf("bad id %v", err)
+		http.Error(w, "bad id", http.StatusBadRequest)
+		return
+	}
+
+	m, err := s.store.GetMonitor(id)
+	if errors.Is(err, sql.ErrNoRows) {
+		http.Error(w, "not found", http.StatusNotFound)
+		return
+	}
+	if err != nil {
+		log.Printf("get monitor %d %v", id, err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	name := m.Name + " clone"
+
+	newID, err := s.store.AddMonitor(name, m.URL, m.IntervalSeconds)
+	if err != nil {
+		log.Printf("clone monitor %d %v", id, err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
+	cloned := db.Monitor{
+		ID:              newID,
+		Name:            name,
+		URL:             m.URL,
+		IntervalSeconds: m.IntervalSeconds,
+	}
+
+	go s.checkMonitor(cloned)
+
+	ms := db.MonitorStatus{
+		Monitor:   cloned,
+		Status:    "unknown",
+		Uptime24h: -1,
+	}
+
+	if err := components.MonitorRow(ms).Render(r.Context(), w); err != nil {
+		log.Printf("render page: %v", err)
+	}
+}
+
 // Edit form
 func (s *Server) handleEditMonitorForm(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))

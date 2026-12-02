@@ -53,6 +53,7 @@ templ DeleteDialog(m db.Monitor) {
 		<div class="dialog__actions">
 			<button type="button" onclick="this.closest('dialog').close()">cancel</button>
 			<button
+				class="button--danger"
 				type="button"
 				hx-delete={ fmt.Sprintf("/monitors/%d", m.ID) }
 				hx-target={ fmt.Sprintf("#monitor-%d", m.ID) }

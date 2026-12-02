@@ -127,6 +127,13 @@ templ detailRow(m db.MonitorStatus) {
 						edit
 					</button>
 					<button
+						hx-post={ fmt.Sprintf("/monitors/%d/clone", m.ID) }
+						hx-target="closest tbody"
+						hx-swap="afterend"
+					>
+						clone
+					</button>
+					<button
 						hx-get={ fmt.Sprintf("/monitors/%d/delete", m.ID) }
 						hx-target="#dialogs"
 						hx-swap="innerHTML"

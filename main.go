@@ -95,6 +95,7 @@ func main() {
 
 	mux.HandleFunc("GET /monitors/{id}/edit", srv.handleEditMonitorForm)
 	mux.HandleFunc("GET /monitors/{id}/delete", srv.handleDeleteDialog)
+	mux.HandleFunc("POST /monitors/{id}/clone", srv.handleCloneMonitor)
 
 	mux.HandleFunc("GET /monitors/{id}/row", srv.handleMonitorRow)
 
