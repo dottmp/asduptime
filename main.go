@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/dottmp/asd-uptime/components"
 	"github.com/dottmp/asd-uptime/db"
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -25,7 +26,7 @@ func main() {
 
 	//─── configs ───────────────────────────────────────
 	port := flag.String("port", envOr("APP_PORT", "8080"), "port to listen on")
-	dbPath := flag.String("db", envOr("DB_PATH", "data.db"), "path to the sqlite db file")
+	dbPath := flag.String("db", "data.db", "path to the sqlite db file")
 	flag.Parse()
 
 	addr := ":" + *port
@@ -42,7 +43,15 @@ func main() {
 	log.Printf("db seeded 🌱")
 
 	//─── server ────────────────────────────────────────
-	srv := &Server{store: db.NewStore(conn), client: http.Client{Timeout: 5 * time.Second}}
+	footer, ok := components.FooterLinksFor(os.Getenv("SOURCE_REPO"))
+	if !ok {
+		log.Printf("SOURCE_REPO is not an http(s) url, using default footer")
+	}
+
+	srv := &Server{
+		store:  db.NewStore(conn),
+		client: http.Client{Timeout: 5 * time.Second},
+	}
 
 	go srv.StartChecker()
 
@@ -51,7 +60,9 @@ func main() {
 
 	mux.Handle("/static/", http.FileServer(http.FS(static)))
 
-	mux.HandleFunc("/", srv.handlePage)
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		srv.handlePage(w, r, footer)
+	})
 
 	mux.HandleFunc("GET /monitors", srv.handleMonitorsFragment)
 	mux.HandleFunc("POST /monitors", srv.handleAddMonitor)

@@ -12,7 +12,7 @@ import (
 )
 
 // ─── handlePage ────────────────────────────────────
-func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handlePage(w http.ResponseWriter, r *http.Request, footer components.FooterLinks) {
 	w.Header().Set("Content-Type", "text/html")
 
 	monitors, err := s.store.ListMonitorsWithStatus()
@@ -22,7 +22,7 @@ func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := components.Layout(components.MonitorPage(monitors)).Render(r.Context(), w); err != nil {
+	if err := components.Layout(footer, components.MonitorPage(monitors)).Render(r.Context(), w); err != nil {
 		log.Printf("render page: %v", err)
 	}
 }

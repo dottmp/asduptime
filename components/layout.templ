@@ -1,6 +1,6 @@
 package components
 
-templ Layout(children ...templ.Component) {
+templ Layout(links FooterLinks, children ...templ.Component) {
 	<!DOCTYPE html>
 	<html>
 		<head>
@@ -15,28 +15,47 @@ templ Layout(children ...templ.Component) {
 			for _, child := range children {
 				@child
 			}
-			@Footer()
+			@Footer(links)
 		</body>
 	</html>
 }
 
-templ Footer() {
+templ Footer(links FooterLinks) {
 	<footer>
 		<p>
 			<a href="https://dottmp.dev/">
 				&#169; <span>{ getCopyRightYear() }</span> dottmp
 			</a>
 			|
-			<a
-				href="https://github.com/dottmp/"
-				target="_blank"
-				rel="noopener noreferrer"
-			>
-				source code
-			</a>
+			if links.Modified == "" {
+				<a
+					class="btn btn-link"
+					href="https://github.com/dottmp/"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					source code
+				</a>
+			} else {
+				<a
+					href={ templ.URL(links.Original) }
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					original source code
+				</a>
+				&#47;
+				<a
+					href={ templ.URL(links.Modified) }
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					modified source code
+				</a>
+			}
 			|
 			<a
-				href="https://github.com/dottmp/asd-uptime/raw/refs/heads/main/LICENSE"
+				href={ templ.URL(links.Repo() + "/raw/refs/heads/main/LICENSE") }
 				target="_blank"
 				rel="noopener noreferrer"
 			>
