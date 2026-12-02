@@ -19,6 +19,13 @@ Open <http://127.0.0.1:7331>
 
 The first run creates `data.db` in the project folder and adds two example monitors.
 
+## Configuration
+
+| Env var       | Default | Meaning                                                    |
+| ------------- | ------- | ---------------------------------------------------------- |
+| `APP_PORT`    | `8080`  | port to listen on                                          |
+| `SOURCE_REPO` | -       | your fork's url, e.g. `https://github.com/you/asd-uptime`. |
+
 ## Build a binary
 
 ```bash
