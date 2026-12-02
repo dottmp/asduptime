@@ -91,16 +91,18 @@ button:hover {
   color: var(--muted);
   margin-top: auto;
   width: 100%;
-  padding: 1rem;
+  padding: 0.5rem 1rem;
   text-align: center;
 }
 
 .footer__link {
   color: var(--muted);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-.footer__link--plain {
+.footer__link--plain,
+.footer__link--plain:hover {
   text-decoration: none;
 }
 
