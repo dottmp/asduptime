@@ -4,7 +4,7 @@
 [changelog]
 header = "# Changelog\n"
 body = """
-## {{ version | default(value="unreleased") | trim_start_matches(pat="v") }} {% if timestamp %}({{ timestamp | date(format="%Y-%m-%d") }}){% endif %}\n{% for group, commits in commits | group_by(attribute="group") %}### {{ group }}\n{% for commit in commits %}- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }}\n{% endfor %}\n{% endfor %}"""
+## {{ version | default(value="unreleased") | trim_start_matches(pat="v") }} {% if timestamp %}({{ timestamp | date(format="%Y-%m-%d") }}){% endif %}\n{% for group, commits in commits | group_by(attribute="group") %}### {{ group }}\n{% for commit in commits %}- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }} ([{{ commit.id | truncate(length=7, end="") }}](https://github.com/dottmp/asduptime/commit/{{ commit.id }}))\n{% endfor %}\n{% endfor %}"""
 trim = true
 footer = ""
 
