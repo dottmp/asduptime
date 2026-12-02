@@ -7,15 +7,6 @@ import (
 )
 
 // ─── dialogs ───────────────────────────────────────
-templ dialogHeader(title string, description string) {
-	<header>
-		<h2>{ title }</h2>
-		if description != "" {
-			<p class="desc">{ description }</p>
-		}
-	</header>
-}
-
 templ MonitorForm() {
 	<dialog id="add-dialog">
 		@dialogHeader("add monitor", "")
@@ -71,6 +62,15 @@ templ DeleteDialog(m db.Monitor) {
 			</button>
 		</div>
 	</dialog>
+}
+
+templ dialogHeader(title string, description string) {
+	<header>
+		<h2>{ title }</h2>
+		if description != "" {
+			<p class="desc">{ description }</p>
+		}
+	</header>
 }
 
 // ─── fields ────────────────────────────────────────

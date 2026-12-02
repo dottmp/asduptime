@@ -78,7 +78,7 @@ func Footer() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</span> dottmp</a> | <a class=\"btn btn-link\" href=\"https://github.com/dottmp/snowflake-proxy\" target=\"_blank\" rel=\"noopener noreferrer\">github repo</a> | <a href=\"https://github.com/dottmp/snowflake-proxy/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener noreferrer\">mit license</a></p></footer>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</span> dottmp</a> | <a href=\"https://github.com/dottmp/\" target=\"_blank\" rel=\"noopener noreferrer\">source code</a> | <a href=\"https://github.com/dottmp/asd-uptime/raw/refs/heads/main/LICENSE\" target=\"_blank\" rel=\"noopener noreferrer\">mit license</a></p></footer>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
