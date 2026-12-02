@@ -23,6 +23,7 @@ body {
   font-size: 14px;
   line-height: 1.5;
   min-height: 100svh;
+  min-width: 100vw;
 
   display: flex;
   align-items: center;
@@ -30,6 +31,7 @@ body {
 }
 
 main {
+  width: 100%;
   margin: 0 auto;
 }
 
