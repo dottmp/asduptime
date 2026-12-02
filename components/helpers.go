@@ -105,10 +105,10 @@ func responseTimeLabel(m db.MonitorStatus) string {
 	return fmt.Sprintf("%dms", m.ResponseTimeMS)
 }
 
-// relativeTime formats a sqlite timestamp (UTC) as time since the check.
-func relativeTime(raw string) string {
+// checkedAtTitle formats a sqlite timestamp (UTC) as the local time a check ran.
+func checkedAtTitle(raw string) string {
 	if raw == "" {
-		return "—"
+		return ""
 	}
 
 	checked, err := time.Parse("2006-01-02 15:04:05", raw)
@@ -116,20 +116,7 @@ func relativeTime(raw string) string {
 		return raw
 	}
 
-	elapsed := time.Since(checked)
-
-	switch {
-	case elapsed < 10*time.Second:
-		return "just now"
-	case elapsed < time.Minute:
-		return fmt.Sprintf("%ds ago", int(elapsed.Seconds()))
-	case elapsed < time.Hour:
-		return fmt.Sprintf("%dm ago", int(elapsed.Minutes()))
-	case elapsed < 24*time.Hour:
-		return fmt.Sprintf("%dh ago", int(elapsed.Hours()))
-	default:
-		return fmt.Sprintf("%dd ago", int(elapsed.Hours()/24))
-	}
+	return "last checked " + checked.Local().Format("2006-01-02 15:04:05 MST")
 }
 
 // padHistory right-aligns checks into a fixed-width strip

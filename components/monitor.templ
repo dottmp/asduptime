@@ -84,7 +84,7 @@ templ summaryCells(m db.MonitorStatus) {
 		} else {
 			<span class="monitors__uptime-value">{ fmt.Sprintf("%.1f%%", m.Uptime24h) }</span>
 		}
-		<span class="history">
+		<span class="history" title={ checkedAtTitle(m.CheckedAt) }>
 			for _, s := range padHistory(m.Checks) {
 				if s == "unknown" {
 					<span class="history__char history__char--unknown">.</span>
@@ -116,9 +116,7 @@ templ detailRow(m db.MonitorStatus) {
 					title={ m.URL }
 				>{ m.URL }</a>
 				<span class="monitor__meta text-muted">
-					<span>{ responseTimeLabel(m) }</span>
-					<span>every { intervalLabel(m.IntervalSeconds) }</span>
-					<span title={ m.CheckedAt }>checked { relativeTime(m.CheckedAt) }</span>
+					{ fmt.Sprintf("%s · every %s", responseTimeLabel(m), intervalLabel(m.IntervalSeconds)) }
 				</span>
 				<span class="monitor__actions">
 					<button
