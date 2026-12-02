@@ -24,6 +24,9 @@ var migrations = []string{
 
 	`CREATE INDEX IF NOT EXISTS idx_monitor_checks_monitor_id
 		ON monitor_checks (monitor_id, id)`,
+
+	`CREATE INDEX IF NOT EXISTS idx_monitor_checks_checked_at
+		ON monitor_checks (monitor_id, checked_at)`,
 }
 
 func Migrate(db *sql.DB) error {

@@ -133,12 +133,12 @@ func (s *Server) handleAddMonitor(w http.ResponseWriter, r *http.Request) {
 		Uptime24h: -1,
 	}
 
-	// clear any previous error, then append the new row
-	if err := components.FieldError("add-error", "").Render(r.Context(), w); err != nil {
-		log.Printf("render form error: %v", err)
-	}
+	// Append the row first, then clear any previous error.
 	if err := components.MonitorRow(ms).Render(r.Context(), w); err != nil {
 		log.Printf("render page: %v", err)
+	}
+	if err := components.FieldError("add-error", "").Render(r.Context(), w); err != nil {
+		log.Printf("render form error: %v", err)
 	}
 }
 

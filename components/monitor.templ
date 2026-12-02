@@ -29,80 +29,99 @@ templ Monitors(monitors []db.MonitorStatus) {
 		<thead>
 			<tr>
 				<th>name</th>
-				<th>url</th>
 				<th>status</th>
-				<th>ms</th>
 				<th>uptime</th>
-				<th>every</th>
-				<th></th>
-				<th>checked</th>
-				<th class="monitors__actions"></th>
 			</tr>
 		</thead>
-		<tbody>
-			for _, m := range monitors {
-				@MonitorRow(m)
-			}
-		</tbody>
+		if len(monitors) == 0 {
+			<tbody class="monitors__empty">
+				<tr>
+					<td colspan="3">no monitors yet, add one to start checking.</td>
+				</tr>
+			</tbody>
+		}
+		for _, m := range monitors {
+			@MonitorRow(m)
+		}
 	</table>
 }
 
 templ MonitorRow(m db.MonitorStatus) {
-	if m.Status == "unknown" {
-		<tr
-			id={ fmt.Sprintf("monitor-%d", m.ID) }
-			hx-get={ fmt.Sprintf("/monitors/%d/row", m.ID) }
-			hx-trigger="load delay:2s"
-			hx-swap="outerHTML"
-		>
-			@rowCells(m)
-		</tr>
-	} else {
-		<tr id={ fmt.Sprintf("monitor-%d", m.ID) }>
-			@rowCells(m)
-		</tr>
-	}
+	<tbody id={ fmt.Sprintf("monitor-%d", m.ID) } class="monitor">
+		if m.Status == "unknown" {
+			<tr
+				class="monitor__row"
+				tabindex="0"
+				aria-expanded="false"
+				hx-get={ fmt.Sprintf("/monitors/%d/row", m.ID) }
+				hx-target="closest tbody"
+				hx-trigger="load delay:2s"
+				hx-swap="outerHTML"
+			>
+				@summaryCells(m)
+			</tr>
+		} else {
+			<tr class="monitor__row" tabindex="0" aria-expanded="false">
+				@summaryCells(m)
+			</tr>
+		}
+		@detailRow(m)
+	</tbody>
 }
 
-templ rowCells(m db.MonitorStatus) {
+templ summaryCells(m db.MonitorStatus) {
 	<td class="monitors__name">{ m.Name }</td>
-	<td class="monitors__url">
-		<a class="monitors__link" href={ templ.URL(m.URL) } title={ m.URL }>{ m.URL }</a>
-	</td>
 	<td class={ statusClass(m.Status) }>{ m.Status }</td>
-	<td>{ fmt.Sprintf("%dms", m.ResponseTimeMS) }</td>
-	<td>
+	<td class="monitors__uptime">
 		if m.Uptime24h < 0 {
-			<span class="text-muted">—</span>
+			<span class="monitors__uptime-value text-muted">—</span>
 		} else {
-			{ fmt.Sprintf("%.1f%%", m.Uptime24h) }
+			<span class="monitors__uptime-value">{ fmt.Sprintf("%.1f%%", m.Uptime24h) }</span>
 		}
-	</td>
-	<td class="text-muted">{ intervalLabel(m.IntervalSeconds) }</td>
-	<td class="history">
-		for _, s := range padHistory(m.Checks) {
-			if s == "unknown" {
-				<span class="history__char history__char--unknown">.</span>
-			} else {
-				<span class={ "history__char history__char--" + s }>#</span>
+		<span class="history">
+			for _, s := range padHistory(m.Checks) {
+				if s == "unknown" {
+					<span class="history__char history__char--unknown">.</span>
+				} else {
+					<span class={ "history__char history__char--" + s }>#</span>
+				}
 			}
-		}
+		</span>
 	</td>
-	<td class="text-muted">{ m.CheckedAt }</td>
-	<td class="monitors__actions">
-		<button
-			hx-get={ fmt.Sprintf("/monitors/%d/edit", m.ID) }
-			hx-target="#dialogs"
-			hx-swap="innerHTML"
-		>
-			edit
-		</button>
-		<button
-			hx-get={ fmt.Sprintf("/monitors/%d/delete", m.ID) }
-			hx-target="#dialogs"
-			hx-swap="innerHTML"
-		>
-			delete
-		</button>
-	</td>
+}
+
+templ detailRow(m db.MonitorStatus) {
+	<tr class="monitor__detail">
+		<td colspan="3">
+			<div class="monitor__detail-inner">
+				<span class="monitor__arrow" aria-hidden="true">↳</span>
+				<a
+					class="monitors__link"
+					href={ templ.URL(m.URL) }
+					title={ m.URL }
+				>{ m.URL }</a>
+				<span class="monitor__meta text-muted">
+					<span>{ responseTimeLabel(m) }</span>
+					<span>every { intervalLabel(m.IntervalSeconds) }</span>
+					<span title={ m.CheckedAt }>checked { relativeTime(m.CheckedAt) }</span>
+				</span>
+				<span class="monitor__actions">
+					<button
+						hx-get={ fmt.Sprintf("/monitors/%d/edit", m.ID) }
+						hx-target="#dialogs"
+						hx-swap="innerHTML"
+					>
+						edit
+					</button>
+					<button
+						hx-get={ fmt.Sprintf("/monitors/%d/delete", m.ID) }
+						hx-target="#dialogs"
+						hx-swap="innerHTML"
+					>
+						delete
+					</button>
+				</span>
+			</div>
+		</td>
+	</tr>
 }

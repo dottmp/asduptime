@@ -4,12 +4,16 @@ templ Layout(links FooterLinks, children ...templ.Component) {
 	<!DOCTYPE html>
 	<html>
 		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>asduptime</title>
 			<meta
 				name="htmx-config"
 				content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422","swap":true},{"code":"[45]..","swap":false,"error":true}]}'
 			/>
 			<link rel="stylesheet" href="/static/css/index.css"/>
 			<script src="/static/js/htmx.min.js"></script>
+			<script src="/static/js/app.js" defer></script>
 		</head>
 		<body>
 			for _, child := range children {
@@ -30,7 +34,7 @@ templ Footer(links FooterLinks) {
 			if links.Modified == "" {
 				<a
 					class="footer__link"
-					href="https://github.com/dottmp/"
+					href="https://github.com/dottmp/asduptime"
 					target="_blank"
 					rel="noopener noreferrer"
 				>

@@ -41,7 +41,7 @@ func MonitorForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<form class=\"form\" hx-post=\"/monitors\" hx-target=\"#monitors tbody\" hx-swap=\"beforeend\" hx-on::after-request=\"if (event.detail.xhr.status === 200) { this.reset(); this.closest('dialog').close() }\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<form class=\"form\" hx-post=\"/monitors\" hx-target=\"#monitors\" hx-swap=\"beforeend\" hx-on::after-request=\"if (event.detail.xhr.status === 200) { this.reset(); this.closest('dialog').close() }\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

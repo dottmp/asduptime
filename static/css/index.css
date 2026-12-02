@@ -28,7 +28,6 @@ body {
   font-size: 0.875rem;
   line-height: 1.5;
   min-height: 100svh;
-  min-width: 100vw;
 
   display: flex;
   align-items: center;
@@ -124,32 +123,97 @@ button:hover {
   font-weight: 400;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
-  padding: 0 0.35rem 0.35rem 0;
+  padding: 0 0.75rem 0.35rem 0;
 }
 
 .monitors td {
-  padding: 0.2rem 1rem 0.2rem 0;
-  vertical-align: top;
+  padding: 0.2rem 0.75rem 0.2rem 0;
+  vertical-align: baseline;
 }
 
-.monitors tbody tr:first-child td {
+.monitors tbody.monitor:first-of-type .monitor__row td {
   padding-top: 0.75rem;
+}
+
+.monitor__row {
+  cursor: pointer;
+}
+
+.monitor__row:focus-visible {
+  outline: 1px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+.monitors__name {
+  width: 100%;
+}
+
+.monitors__name::before {
+  content: "▸ ";
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.monitors tbody.is-expanded .monitors__name::before {
+  content: "▾ ";
+}
+
+.monitors__uptime {
+  white-space: nowrap;
+  padding-right: 0;
+}
+
+.monitors__uptime-value {
+  display: inline-block;
+  min-width: 6ch;
 }
 
 .monitors__link {
   display: inline-block;
-  max-width: 40ch;
+  max-width: 50ch;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: bottom;
 }
 
-.monitors__actions {
-  padding-right: 0;
-  width: 1%;
-  text-align: right;
+.monitor__detail td {
+  padding: 0 0 0.7rem;
+}
+
+.monitors tbody:not(.is-expanded) .monitor__detail {
+  display: none;
+}
+
+.monitor__detail-inner {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-left: 1.4rem;
+}
+
+.monitor__arrow {
+  color: var(--muted);
+}
+
+.monitor__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
   white-space: nowrap;
+}
+
+.monitor__actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.monitors__empty td {
+  padding-top: 0.75rem;
+  color: var(--muted);
 }
 
 .status--up {
@@ -169,7 +233,7 @@ button:hover {
   width: calc(42ch + 1rem);
   min-width: calc(42ch + 1rem);
   max-width: calc(42ch + 1rem);
-  padding-right: 1rem;
+  margin-left: 1rem;
   letter-spacing: 0;
   font-variant-ligatures: none;
 }
@@ -311,18 +375,26 @@ button:hover {
 @media (max-width: 640px) {
   body {
     padding: 1rem;
-    font-size: 0.75rem;
   }
 
   .monitors thead {
     display: none;
   }
 
-  .monitors tr {
+  .monitors tbody.monitor,
+  .monitors__empty {
+    display: block;
+    padding: 0.6rem 0;
+  }
+
+  .monitors tbody.monitor:first-of-type {
+    padding-top: 0.75rem;
+  }
+
+  .monitors .monitor__row {
     display: flex;
     flex-wrap: wrap;
     gap: 0.15rem 0.75rem;
-    padding: 0.6rem 0;
   }
 
   .monitors td {
@@ -335,18 +407,43 @@ button:hover {
     font-weight: 700;
   }
 
-  .monitors__url {
+  .monitors__uptime {
     flex-basis: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
   }
 
-  .monitors__actions {
+  .history {
     width: auto;
-    margin-left: auto;
-    text-align: left;
+    min-width: 0;
+    max-width: none;
+    margin-left: 0;
+    font-size: 0.625rem;
+  }
+
+  .monitors__empty td {
+    padding-top: 0;
+  }
+
+  .monitor__detail td {
+    padding: 0.35rem 0 0;
+  }
+
+  .monitor__detail-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding-left: 0;
   }
 
   .monitors__link {
     max-width: 100%;
+  }
+
+  .monitor__actions {
+    margin-left: 0;
+    padding-top: 0.25rem;
   }
 
   .form {

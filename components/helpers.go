@@ -96,6 +96,42 @@ func statusClass(status string) string {
 	}
 }
 
+// responseTimeLabel shows the last check duration, or a dash before the first check.
+func responseTimeLabel(m db.MonitorStatus) string {
+	if m.Status == "unknown" || m.CheckedAt == "" {
+		return "—"
+	}
+
+	return fmt.Sprintf("%dms", m.ResponseTimeMS)
+}
+
+// relativeTime formats a sqlite timestamp (UTC) as time since the check.
+func relativeTime(raw string) string {
+	if raw == "" {
+		return "—"
+	}
+
+	checked, err := time.Parse("2006-01-02 15:04:05", raw)
+	if err != nil {
+		return raw
+	}
+
+	elapsed := time.Since(checked)
+
+	switch {
+	case elapsed < 10*time.Second:
+		return "just now"
+	case elapsed < time.Minute:
+		return fmt.Sprintf("%ds ago", int(elapsed.Seconds()))
+	case elapsed < time.Hour:
+		return fmt.Sprintf("%dm ago", int(elapsed.Minutes()))
+	case elapsed < 24*time.Hour:
+		return fmt.Sprintf("%dh ago", int(elapsed.Hours()))
+	default:
+		return fmt.Sprintf("%dd ago", int(elapsed.Hours()/24))
+	}
+}
+
 // padHistory right-aligns checks into a fixed-width strip
 func padHistory(checks []string) []string {
 	const n = 40

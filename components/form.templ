@@ -13,7 +13,7 @@ templ MonitorForm() {
 		<form
 			class="form"
 			hx-post="/monitors"
-			hx-target="#monitors tbody"
+			hx-target="#monitors"
 			hx-swap="beforeend"
 			hx-on::after-request="if (event.detail.xhr.status === 200) { this.reset(); this.closest('dialog').close() }"
 		>
