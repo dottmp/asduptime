@@ -1,4 +1,11 @@
 # Changelog
+## 0.2.0 (2026-12-02)
+### Features
+- Add collapsable table rows ([8887e95](https://github.com/dottmp/asduptime/commit/8887e953ebe7e7d6dcdfa4b0dbd6c07ee2dcca07))
+- Add spinner ([a1635f7](https://github.com/dottmp/asduptime/commit/a1635f7eee42714d459a888674e12f29da17e000))
+- Add clone functionality ([4b47a1d](https://github.com/dottmp/asduptime/commit/4b47a1d60fedb2416aeb1f0778fc490210394214))
+- Add favicon ([42bc558](https://github.com/dottmp/asduptime/commit/42bc5588ff2f5ef889bae262e49dac827cb2fceb))
+
 ## 0.1.2 (2026-12-02)
 ### Bug Fixes
 - Add failsafes to removed monitors ([a6bab67](https://github.com/dottmp/asduptime/commit/a6bab67f60e0d0ed032b4dfed00e9b7965d38d10))
